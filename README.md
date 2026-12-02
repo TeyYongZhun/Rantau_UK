@@ -10,12 +10,12 @@ A single-page landing website for **Rantau UK (Malaysian Diaspora Network UK)**,
 
 Built for the **WEB '26 Hackathon**.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://YOUR-PROJECT.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://rantau-uk-alpha.vercel.app)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 
-**🔗 Live site: [YOUR-PROJECT.vercel.app](https://YOUR-PROJECT.vercel.app)**
+**🔗 Live site: [rantau-uk-alpha.vercel.app](https://rantau-uk-alpha.vercel.app)**
 
 ![Rantau UK preview](assets/og-image.jpg)
 
@@ -93,7 +93,7 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 | **All content from `content.json`** | ✅ | Every field is on the page, including the optional extras (testimonials, get involved), contact details and footer. We checked this with a script that compares every value in `content.json` against the page text. |
 | Responsive website | ✅ | Fluid layout with breakpoints at 1100, 960, 640 and 380 px, plus a mobile menu |
 | Frontend only | ✅ | Static HTML, CSS and JS. No backend, no database, no `fetch` calls and no storage. Forms are mock forms that show a success message and keep nothing. |
-| Website is live | ✅ | Deployed on Vercel: [YOUR-PROJECT.vercel.app](https://YOUR-PROJECT.vercel.app) |
+| Website is live | ✅ | Deployed on Vercel: [rantau-uk-alpha.vercel.app](https://rantau-uk-alpha.vercel.app) |
 | Creative and optimised animation | ✅ | Postcard landing, a postmark and stamps that land on scroll. Every animation changes only `transform` and `opacity`, so the browser can run it on the GPU, and all of them switch off for `prefers-reduced-motion`. The whole site (HTML, CSS, JS, fonts and preview image) is about 250 KB, and it scores 99–100 on Lighthouse. |
 | Visible "Demo content — fictional organisation" label | ✅ | Shown in the sticky header on every scroll position |
 | Social links use `#` | ✅ | Handles are shown as text and linked to `#`; the page has no external links |
