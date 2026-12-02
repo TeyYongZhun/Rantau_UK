@@ -1,0 +1,245 @@
+/* Rantau UK demo site — vanilla JS, no dependencies.
+   Nothing typed into the forms is sent or stored anywhere. */
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Header: scrolled state, mobile menu ---------- */
+  const header = $('.site-header');
+  const nav = $('#site-nav');
+  const toggle = $('.nav-toggle');
+  const toTop = $('.to-top');
+
+  const setMenu = (open) => {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('use').setAttribute('href', open ? '#i-close' : '#i-menu');
+    toggle.querySelector('.visually-hidden').textContent = open ? 'Close menu' : 'Open menu';
+  };
+  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); toggle.focus(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (nav.classList.contains('is-open') && !header.contains(e.target)) setMenu(false);
+  });
+
+  /* ---------- Scroll-linked: header shadow, back-to-top, timeline thread ---------- */
+  let ticking = false;
+
+  const onScroll = () => {
+    const y = window.scrollY;
+    header.classList.toggle('is-scrolled', y > 8);
+    toTop.classList.toggle('is-visible', y > window.innerHeight * 1.2);
+
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Scroll spy for nav ---------- */
+  const navLinks = $$('.site-nav a');
+  const sections = navLinks.map((a) => $(a.getAttribute('href'))).filter(Boolean);
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach((a) => {
+          if (a.getAttribute('href') === '#' + entry.target.id) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach((s) => spy.observe(s));
+  }
+
+  /* ---------- Countdown to gates opening (UK time, BST = UTC+1) ---------- */
+  const target = Date.parse('2027-06-12T11:00:00+01:00');
+  const cd = $('[data-countdown]');
+  if (cd) {
+    const parts = { d: $('[data-cd="d"]', cd), h: $('[data-cd="h"]', cd), m: $('[data-cd="m"]', cd), s: $('[data-cd="s"]', cd) };
+    const pad = (n) => String(n).padStart(2, '0');
+    const tick = () => {
+      let diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 864e5); diff -= d * 864e5;
+      const h = Math.floor(diff / 36e5); diff -= h * 36e5;
+      const m = Math.floor(diff / 6e4); diff -= m * 6e4;
+      const s = Math.floor(diff / 1e3);
+      parts.d.textContent = d;
+      parts.h.textContent = pad(h);
+      parts.m.textContent = pad(m);
+      parts.s.textContent = pad(s);
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  /* ---------- Passport stamps thunk in as they scroll into view ---------- */
+  const visas = $$('.visa');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const stampObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const i = visas.indexOf(entry.target) % 4;
+        setTimeout(() => entry.target.classList.add('is-stamped'), i * 120);
+        stampObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.45 });
+    visas.forEach((v) => stampObserver.observe(v));
+  } else {
+    visas.forEach((v) => v.classList.add('is-stamped'));
+  }
+
+  /* ---------- Programme tabs (WAI-ARIA tabs pattern) ---------- */
+  const tabs = $$('[role="tab"]');
+  const selectTab = (tab) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $('#' + t.getAttribute('aria-controls')).hidden = !on;
+    });
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', (e) => {
+      let next = null;
+      if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (e.key === 'Home') next = tabs[0];
+      if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (next) { e.preventDefault(); selectTab(next); next.focus(); }
+    });
+  });
+
+  /* ---------- Add to calendar (.ics generated in the browser) ---------- */
+  const icsBtn = $('[data-ics]');
+  if (icsBtn) {
+    icsBtn.addEventListener('click', () => {
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rantau UK demo//Festival Rantau//EN', 'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        'UID:festival-rantau-2027@rantau-uk.example',
+        'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''),
+        'DTSTART;VALUE=DATE:20270612',
+        'DTEND;VALUE=DATE:20270614',
+        'SUMMARY:Festival Rantau 2027 (demo)',
+        'LOCATION:Riverside Fields\\, London (fictional venue)',
+        'DESCRIPTION:11:00–21:00 both days (UK time). Demo content — fictional organisation created for the WEB \'26 hackathon.',
+        'END:VEVENT', 'END:VCALENDAR'
+      ].join('\r\n');
+      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'festival-rantau-2027.ics' });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+
+  /* ---------- Mock forms in a <dialog> ---------- */
+  const modal = $('#modal');
+  const body = $('#modal-body');
+  let lastTrigger = null;
+  const money = (n) => '£' + n.toLocaleString('en-GB');
+
+  const openForm = (type, opts = {}) => {
+    const tpl = $('#tpl-' + type);
+    if (!tpl) return;
+    body.replaceChildren(tpl.content.cloneNode(true));
+    const form = $('form', body);
+    if (type === 'tickets') setupTickets(form, opts.ticket);
+    form.addEventListener('submit', (e) => onSubmit(e, form, type));
+    if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+    document.body.classList.add('modal-open');
+    const first = form.querySelector('input:not([type="hidden"]):not([type="number"]), select, textarea');
+    if (first && type !== 'tickets') first.focus();
+  };
+
+  const closeModal = () => {
+    if (modal.open) modal.close();
+  };
+  modal.addEventListener('close', () => {
+    document.body.classList.remove('modal-open');
+    body.replaceChildren();
+    if (lastTrigger) lastTrigger.focus();
+  });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal || e.target.closest('[data-close]')) closeModal();
+  });
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-form]');
+    if (!trigger) return;
+    lastTrigger = trigger;
+    openForm(trigger.dataset.form, { ticket: trigger.dataset.ticket });
+  });
+
+  function setupTickets(form, preset) {
+    const rows = $$('.qty', form);
+    const totalEl = $('[data-total]', form);
+    const update = () => {
+      let total = 0;
+      rows.forEach((row) => {
+        const input = $('input', row);
+        let v = parseInt(input.value, 10);
+        if (Number.isNaN(v) || v < 0) v = 0;
+        if (v > 10) v = 10;
+        input.value = v;
+        row.classList.toggle('is-picked', v > 0);
+        total += v * Number(row.dataset.price);
+      });
+      totalEl.textContent = money(total);
+      $('[data-error]', form).hidden = true;
+    };
+    rows.forEach((row) => {
+      const input = $('input', row);
+      $$('[data-step]', row).forEach((b) => b.addEventListener('click', () => {
+        input.value = (parseInt(input.value, 10) || 0) + Number(b.dataset.step);
+        update();
+      }));
+      input.addEventListener('input', update);
+    });
+    if (preset) {
+      const input = form.elements[preset];
+      if (input) input.value = 1;
+    }
+    update();
+  }
+
+  function onSubmit(e, form, type) {
+    e.preventDefault();
+    const data = new FormData(form);
+    const vars = {};
+    data.forEach((v, k) => { vars[k] = String(v).trim(); });
+    if (vars.name) vars.name = vars.name.split(/\s+/)[0];
+
+    if (type === 'tickets') {
+      const picked = $$('.qty', form)
+        .map((row) => ({ label: row.dataset.label, n: parseInt($('input', row).value, 10) || 0, price: Number(row.dataset.price) }))
+        .filter((r) => r.n > 0);
+      if (!picked.length) {
+        const err = $('[data-error]', form);
+        err.hidden = false;
+        $('.stepper button[data-step="1"]', form).focus();
+        return;
+      }
+      vars.summary = picked.map((r) => `${r.n} × ${r.label}`).join(', ');
+      vars.total = money(picked.reduce((t, r) => t + r.n * r.price, 0));
+    }
+
+    const message = form.dataset.success.replace(/\{(\w+)\}/g, (_, k) => vars[k] || 'friend');
+    form.reset(); // nothing is kept
+    body.replaceChildren($('#tpl-success').content.cloneNode(true));
+    $('.success-msg', body).textContent = message;
+    $('.success [data-close]', body).focus();
+  }
+
+  /* Open the right form if someone lands on a deep link like /#apply-stall */
+  const deepLinks = { '#apply-stall': 'stall', '#become-member': 'join', '#buy-tickets': 'tickets' };
+  if (deepLinks[location.hash]) openForm(deepLinks[location.hash]);
+})();
