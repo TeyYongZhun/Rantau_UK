@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return to sender | Rantau UK (demo site)</title>
+<meta name="description" content="This page could not be found. Head back to Rantau UK.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E6EEF9">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .lost { min-height: 100dvh; display: grid; place-items: center; padding: 2rem var(--gutter); }
+  .lost-card {
+    position: relative; width: min(100%, 640px); padding: clamp(1.75rem, 5vw, 3rem); padding-top: clamp(5.5rem, 12vw, 3rem);
+    background: var(--card); border: 12px solid transparent; border-image: var(--airmail) 12;
+    box-shadow: 0 24px 60px rgba(11,16,51,.14); transform: rotate(-1deg);
+  }
+  .lost .lost-label { margin-top: 0; max-width: none; display: inline-block; font-size: .8125rem; font-weight: 700; background: var(--navy); color: var(--gold); padding: .3rem .65rem; border-radius: 6px; margin-bottom: 1rem; }
+  .lost h1 { font-family: var(--f-display); font-stretch: 125%; font-weight: 900; font-size: var(--step-4); line-height: 1; letter-spacing: -.02em; max-width: 10ch; }
+  .lost p { margin-top: 1rem; font-size: var(--step-1); color: var(--muted); max-width: 34ch; }
+  .lost .hand { font-family: var(--f-hand); color: var(--blue); font-size: 1.5rem; }
+  .lost .btn { margin-top: 1.75rem; }
+  .rts {
+    position: absolute; top: 1.25rem; right: 1.25rem; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%;
+    border: 4px solid var(--red); outline: 2px solid var(--red); outline-offset: -11px; color: var(--red); text-align: center;
+    font-weight: 900; font-size: .85rem; line-height: 1.15; letter-spacing: .06em; text-transform: uppercase; transform: rotate(14deg); opacity: .9;
+    animation: rts-in .45s cubic-bezier(.3,1.5,.5,1) .25s both;
+  }
+  @keyframes rts-in { from { opacity: 0; transform: scale(1.7) rotate(-10deg); } to { opacity: .9; transform: rotate(14deg); } }
+  @media (max-width: 640px) { .rts { width: 96px; height: 96px; font-size: .68rem; top: .9rem; right: .9rem; } }
+</style>
+</head>
+<body>
+<main class="lost">
+  <div class="lost-card">
+    <p class="lost-label">Demo content — fictional organisation</p>
+    <span class="rts" aria-hidden="true">Return<br>to sender</span>
+    <h1>This page got lost in the post.</h1>
+    <p>We couldn't find the page you were looking for. It may have moved, or the address has a typo.</p>
+    <p class="hand">Jangan risau, there's still a little Malaysia waiting for you.</p>
+    <a class="btn btn-red" href="/">Back to Rantau UK</a>
+  </div>
+</main>
+</body>
+</html>

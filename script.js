@@ -107,14 +107,34 @@
     visas.forEach((v) => v.classList.add('is-stamped'));
   }
 
-  /* ---------- Programme tabs (WAI-ARIA tabs pattern) ---------- */
+  /* ---------- Reveal sections as they scroll in ---------- */
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const groups = '.section-title, .section-lede, .sub-title, .stamps-row > li, .board, .uk-map, .passport, .vm-item, .commit > li, .value, .pass, .fest-stats, .snap, .stall, .map-fig, .prog, .tk, .pitch, .postcard, .env, .envelope-big, .contact-list';
+    const items = $$(groups).filter((el) => !el.closest('.hero'));
+    const revealer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in');
+        revealer.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    items.forEach((el) => {
+      // stagger siblings in the same grid, a little
+      el.style.setProperty('--d', [...el.parentElement.children].indexOf(el) % 4);
+      el.classList.add('reveal');
+      revealer.observe(el);
+    });
+  }
+
+  /* ---------- Programme day tabs on phones (WAI-ARIA tabs pattern) ---------- */
   const tabs = $$('[role="tab"]');
   const selectTab = (tab) => {
     tabs.forEach((t) => {
       const on = t === tab;
       t.setAttribute('aria-selected', String(on));
       t.tabIndex = on ? 0 : -1;
-      $('#' + t.getAttribute('aria-controls')).hidden = !on;
+      // a class, not [hidden]: on wider screens CSS shows both days side by side
+      $('#' + t.getAttribute('aria-controls')).classList.toggle('is-active', on);
     });
   };
   tabs.forEach((tab, i) => {
