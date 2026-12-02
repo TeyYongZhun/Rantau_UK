@@ -128,8 +128,10 @@
     visas.forEach((v) => v.classList.add('is-stamped'));
   }
 
-  /* ---------- Reveal sections as they scroll in ---------- */
-  if ('IntersectionObserver' in window && !reduceMotion) {
+  /* ---------- Reveal sections as they scroll in ----------
+     Set up on the first scroll, not at load: the hero is never revealed, so nothing
+     needs it before then, and it keeps this work out of the page-load window. */
+  const setupReveal = () => {
     const groups = '.section-title, .section-lede, .sub-title, .stamps-row > li, .board, .uk-map, .passport, .vm-item, .commit > li, .value, .pass, .fest-stats, .snap, .stall, .map-fig, .prog, .tk, .pitch, .postcard, .env, .envelope-big, .contact-list';
     const items = $$(groups).filter((el) => !el.closest('.hero'));
     const revealer = new IntersectionObserver((entries) => {
@@ -145,6 +147,9 @@
       el.classList.add('reveal');
       revealer.observe(el);
     });
+  };
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    window.addEventListener('scroll', setupReveal, { once: true, passive: true });
   }
 
   /* ---------- Programme day tabs on phones (WAI-ARIA tabs pattern) ---------- */

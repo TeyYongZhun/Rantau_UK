@@ -29,17 +29,18 @@ Built for the **WEB '26 Hackathon**.
 ## 📑 Table of contents
 
 - [The challenge](#-the-challenge)
-- [Our solution](#-our-solution)
+- [My solution](#-my-solution)
 - [Required sections](#-required-sections)
 - [Hackathon requirements checklist](#-hackathon-requirements-checklist)
+- [Screenshots](#-screenshots)
 - [Features](#-features)
 - [Tech stack](#-tech-stack)
-- [How we used AI](#-how-we-used-ai)
+- [How I used AI](#-how-i-used-ai)
 - [Project structure](#-project-structure)
 - [Getting started](#-getting-started)
 - [Deployment](#-deployment)
 - [Performance and accessibility](#-performance-and-accessibility)
-- [Challenges and what we learned](#-challenges-and-what-we-learned)
+- [Challenges and what I learned](#-challenges-and-what-i-learned)
 - [What's next](#-whats-next)
 - [Team](#-team)
 - [Credits](#-credits)
@@ -58,9 +59,9 @@ Build a single-page landing website for Rantau UK, a fictional community network
 
 The use of AI was mandatory, and the site had to be deployed on a free Vercel account.
 
-## 💡 Our solution
+## 💡 My solution
 
-**Design concept: "Airmail".** *Merantau* means leaving home to make your way in the world. We told the story of the *anak rantau* journey through objects that travel between Malaysia and the UK:
+**Design concept: "Airmail".** *Merantau* means leaving home to make your way in the world. I told the story of the *anak rantau* journey through objects that travel between Malaysia and the UK:
 
 | Section | Design metaphor |
 |---|---|
@@ -91,7 +92,7 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 | Requirement | Status | How it is met |
 |---|:---:|---|
 | Five required sections | ✅ | About, History, Vision & Mission, Committee and Flagship Event (see the table above) |
-| **All content from `content.json`** | ✅ | Every field is on the page, including the optional extras (testimonials, get involved), contact details and footer. We checked this with a script that compares every value in `content.json` against the page text. |
+| **All content from `content.json`** | ✅ | Every field is on the page, including the optional extras (testimonials, get involved), contact details and footer. I checked this with a script that compares every value in `content.json` against the page text. |
 | Responsive website | ✅ | Fluid layout with breakpoints at 1100, 960, 640 and 380 px, plus a mobile menu |
 | Frontend only | ✅ | Static HTML, CSS and JS. No backend, no database, no `fetch` calls and no storage. Forms are mock forms that show a success message and keep nothing. |
 | Website is live | ✅ | Deployed on Vercel: [rantau-uk-alpha.vercel.app](https://rantau-uk-alpha.vercel.app) |
@@ -101,7 +102,23 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 | No real map | ✅ | No map is embedded; Riverside Fields is shown as a hand-drawn SVG illustration, labelled "fictional venue, not to scale" |
 | Own logo, no BPN UK branding or official crests | ✅ | Original wau and hibiscus logo, hand-drawn in SVG |
 | UK time zone | ✅ | The countdown targets 11:00 BST (UTC+1) on 12 June 2027, and all times on the page are labelled as UK time |
-| AI used | ✅ | See [How we used AI](#-how-we-used-ai) |
+| AI used | ✅ | See [How I used AI](#-how-i-used-ai) |
+
+## 📸 Screenshots
+
+**Desktop**
+
+![Hero: a postcard lands and gets postmarked](docs/hero-desktop.webp)
+
+| History: passport stamps | Flagship event: photo strip and stalls |
+|---|---|
+| ![History section with passport visa stamps](docs/history-desktop.webp) | ![Festival photo strip and What's on stalls](docs/festival-desktop.webp) |
+
+**Phone**
+
+| Hero | Committee boarding passes | Programme day tabs |
+|---|---|---|
+| ![Hero on a phone](docs/hero-mobile.webp) | ![Committee boarding pass on a phone](docs/committee-mobile.webp) | ![Festival programme with Saturday and Sunday tabs on a phone](docs/festival-mobile.webp) |
 
 ## ✨ Features
 
@@ -135,19 +152,18 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 
 **Why no framework?** A landing page doesn't need one. With no build step, the site loads fast, deploys in seconds, and any future maintainer can edit it with a text editor.
 
-## 🤖 How we used AI
+## 🤖 How I used AI
 
-AI was a mandatory part of this hackathon. Our workflow:
+AI was a mandatory part of this hackathon. My workflow:
 
-1. **Content to structure:** we gave the official project brief and content to an AI model (**Claude by Anthropic**) and used it to plan the information architecture and the five required sections.
-2. **Design exploration:** we used AI to brainstorm visual concepts and settled on the "Airmail" theme of postcards, stamps and boarding passes.
-3. **Code generation:** AI generated the first draft of the HTML, CSS and JavaScript, including the SVG illustrations.
-4. **Image generation:** the four festival photos were generated with an AI image model (`gpt-image-2.5` through ElevenLabs), using prompts based on the brief's `image_prompts`. We picked the best of several variations, cropped them to 4:3 to remove anything that didn't fit a London setting, and compressed them to WebP. The page labels them as AI-generated illustrations.
-5. **Human refinement:** we then reviewed and hand-refined the output: fixing layout bugs, tuning the responsive breakpoints, checking accessibility, cutting unused code and testing with Lighthouse.
+1. **Planning:** I gave the project brief and `content.json` to **Claude by Anthropic** and used it to plan the page structure and where each piece of content goes.
+2. **Design direction:** I used AI to explore visual ideas, then chose the "Airmail" theme of postcards, stamps and boarding passes.
+3. **Building:** AI helped write the HTML, CSS, JavaScript and SVG illustrations, which I then edited by hand.
+4. **Image generation:** the four festival photos were generated with an AI image model (`gpt-image-2.5` through ElevenLabs), using prompts based on the brief's `image_prompts`. I picked the best of several variations, cropped them to 4:3 to remove anything that didn't fit a London setting, and compressed them to WebP. The page labels them as AI-generated illustrations.
+5. **Human refinement:** I reviewed and refined the output by hand: fixing layout bugs, tuning the responsive breakpoints, checking accessibility, cutting unused code and testing with Lighthouse.
+6. **AI-assisted review and testing:** I used **Claude Code** as a reviewer. It scored the site against the judging criteria, checked every `content.json` value against the page with a script, ran Lighthouse and automated browser tests (anchors, forms, tickets, overflow at 7 screen widths), found why mobile scored 99 and suggested the upgrades: maps, portraits, photos, day tabs and motion.
 
-6. **AI-assisted review and testing:** we used **Claude Code** as a reviewer. It scored the site against the judging criteria, checked every `content.json` value against the page with a script, ran Lighthouse and automated browser tests (anchors, forms, tickets, overflow at 7 screen widths), found why mobile scored 99 and suggested the upgrades: maps, portraits, photos, day tabs and motion.
-
-Every change was reviewed by a human before it shipped.
+I reviewed every change before it shipped.
 
 ## 📁 Project structure
 
@@ -162,6 +178,7 @@ Rantau_UK/
 │   ├── img/            # Festival photos (AI-generated, WebP)
 │   ├── favicon.svg
 │   └── og-image.jpg    # Social share preview
+├── docs/               # README screenshots
 ├── robots.txt
 ├── vercel.json         # Vercel cache and security headers
 └── README.md
@@ -217,14 +234,14 @@ What keeps it fast:
 - No frameworks, deferred JavaScript, and inline SVG for illustrations
 - Photos are WebP with set `width`/`height` (no layout shift) and `loading="lazy"`
 - Two subset fonts, preloaded, with `font-display: swap`
-- **`content-visibility: auto`** on every section below the hero, so the first paint only lays out the hero. This took Total Blocking Time from about 100–340 ms down to 0–40 ms. On the visitor's first tap, click or key press (or when they arrive on a `#link`), every section is rendered, so anchor links still land exactly.
-- Animations change only `transform` and `opacity`
+- **`content-visibility: auto`** on every section below the hero, so the first paint only lays out the hero. This took Total Blocking Time from about 100–340 ms down to 0–40 ms. Sections are rendered one at a time while the browser is idle, and all at once on the visitor's first scroll, tap, click or key press (or when they arrive on a `#link`), so anchor links still land exactly.
+- Animations change only `transform`, `translate` and `opacity`, and the scroll-reveal observer is set up on the first scroll, not during page load
 - Long-term caching for `/assets` through `vercel.json`
 
-## 🧗 Challenges and what we learned
+## 🧗 Challenges and what I learned
 
-- **Making AI output our own.** The first AI drafts were generic. The "Airmail" concept only came together after several rounds of prompting and hand editing.
-- **Accessible interactions without a library.** We built the dialog, tabs and mobile menu by hand. That meant learning the WAI-ARIA patterns properly: focus handling, `Escape` to close, and arrow-key navigation.
+- **Making AI images fit the brief.** Some generated festival photos showed a Kuala Lumpur skyline and palm trees, which does not fit an event in London. I generated several variations of each, picked the best and cropped out anything that gave the setting away.
+- **Accessible interactions without a library.** I built the dialog, tabs and mobile menu by hand. That meant learning the WAI-ARIA patterns properly: focus handling, `Escape` to close, and arrow-key navigation.
 - **Motion that respects users.** Every animation, including the postcard landing and the stamps, switches off when the visitor has `prefers-reduced-motion` turned on.
 - **Performance budget.** Drawing every illustration as SVG and subsetting the fonts kept the page light. Mobile still scored 99 because the browser was styling and laying out the whole page at once, then again when each font arrived. Skipping off-screen sections with `content-visibility` brought it to 100.
 
@@ -242,8 +259,7 @@ If this design is taken forward as a real community website:
 
 | Name | Role | GitHub |
 |---|---|---|
-| Tey Yong Zhun |  Design and front-end | [@TeyYongZhun](https://github.com/TeyYongZhun) |
-
+| Tey Yong Zhun | Design and front-end | [@TeyYongZhun](https://github.com/TeyYongZhun) |
 
 ## 🙏 Credits
 
