@@ -6,6 +6,17 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- Fast first paint, exact anchor jumps ----------
+     styles.css skips rendering sections below the fold (content-visibility: auto),
+     so the first paint only lays out the hero. Their real heights are unknown until
+     they are rendered, which would make anchor links land in the wrong place.
+     So render everything once the visitor first interacts or arrives on a #link. */
+  const renderAll = () => document.documentElement.classList.add('cv-off');
+  if (location.hash) renderAll();
+  ['pointerdown', 'keydown'].forEach((type) =>
+    window.addEventListener(type, renderAll, { once: true, capture: true, passive: true }));
+  window.addEventListener('hashchange', renderAll);
+
   /* ---------- Header: scrolled state, mobile menu ---------- */
   const header = $('.site-header');
   const nav = $('#site-nav');

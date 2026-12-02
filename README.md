@@ -94,7 +94,7 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 | Responsive website | ✅ | Fluid layout with breakpoints at 1100, 960, 640 and 380 px, plus a mobile menu |
 | Frontend only | ✅ | Static HTML, CSS and JS. No backend, no database, no `fetch` calls and no storage. Forms are mock forms that show a success message and keep nothing. |
 | Website is live | ✅ | Deployed on Vercel: [rantau-uk-alpha.vercel.app](https://rantau-uk-alpha.vercel.app) |
-| Creative and optimised animation | ✅ | Postcard landing, a postmark and stamps that land on scroll. Every animation changes only `transform` and `opacity`, so the browser can run it on the GPU, and all of them switch off for `prefers-reduced-motion`. The whole site (HTML, CSS, JS, fonts and preview image) is about 250 KB, and it scores 99–100 on Lighthouse. |
+| Creative and optimised animation | ✅ | Postcard landing, a postmark and stamps that land on scroll. Every animation changes only `transform` and `opacity`, so the browser can run it on the GPU, and all of them switch off for `prefers-reduced-motion`. The whole site (HTML, CSS, JS, fonts and preview image) is about 250 KB, and it scores 100 on Lighthouse. |
 | Visible "Demo content — fictional organisation" label | ✅ | Shown in the sticky header on every scroll position |
 | Social links use `#` | ✅ | Handles are shown as text and linked to `#`; the page has no external links |
 | No real map | ✅ | No map is embedded; the fictional venue is shown as a pin icon with text |
@@ -193,21 +193,27 @@ vercel --prod   # production deployment
 
 ## 📊 Performance and accessibility
 
-Lighthouse scores, tested locally:
+Lighthouse scores (Lighthouse 12, mobile = simulated slow 4G with a 4× CPU slowdown):
 
 | Device | Performance | Accessibility | Best Practices | SEO |
 |---|:---:|:---:|:---:|:---:|
-| 📱 Mobile | 99 | 100 | 100 | 100 |
+| 📱 Mobile | 100 | 100 | 100 | 100 |
 | 🖥️ Desktop | 100 | 100 | 100 | 100 |
 
-What keeps it fast: no frameworks, two preloaded and subset fonts, inline SVG instead of image files, deferred JavaScript, and long-term caching for `/assets` through `vercel.json`.
+What keeps it fast:
+
+- No frameworks, deferred JavaScript, and inline SVG instead of image files
+- Two subset fonts, preloaded, with `font-display: swap`
+- **`content-visibility: auto`** on every section below the hero, so the first paint only lays out the hero. This took Total Blocking Time from about 100–340 ms down to 0–40 ms. On the visitor's first tap, click or key press (or when they arrive on a `#link`), every section is rendered, so anchor links still land exactly.
+- Animations change only `transform` and `opacity`
+- Long-term caching for `/assets` through `vercel.json`
 
 ## 🧗 Challenges and what we learned
 
 - **Making AI output our own.** The first AI drafts were generic. The "Airmail" concept only came together after several rounds of prompting and hand editing.
 - **Accessible interactions without a library.** We built the dialog, tabs and mobile menu by hand. That meant learning the WAI-ARIA patterns properly: focus handling, `Escape` to close, and arrow-key navigation.
 - **Motion that respects users.** Every animation, including the postcard landing and the stamps, switches off when the visitor has `prefers-reduced-motion` turned on.
-- **Performance budget.** Drawing every illustration as SVG and subsetting the fonts kept the page light enough to score 99–100 on Lighthouse.
+- **Performance budget.** Drawing every illustration as SVG and subsetting the fonts kept the page light. Mobile still scored 99 because the browser was styling and laying out the whole page at once, then again when each font arrived. Skipping off-screen sections with `content-visibility` brought it to 100.
 
 ## 🔮 What's next
 
@@ -223,8 +229,8 @@ If this design is taken forward as a real community website:
 
 | Name | Role | GitHub |
 |---|---|---|
-| *Your name* | *e.g. Design and front-end* | [@TeyYongZhun](https://github.com/TeyYongZhun) |
-| *Teammate* | *Role* | *@handle* |
+| Tey Yong Zhun |  Design and front-end | [@TeyYongZhun](https://github.com/TeyYongZhun) |
+
 
 ## 🙏 Credits
 
