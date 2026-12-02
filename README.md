@@ -107,10 +107,11 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 
 - ⏳ **Live countdown** to Festival Rantau (12 June 2027, 11:00 UK time)
 - 📮 **Animated hero postcard** and **passport stamps** that appear as you scroll
-- ✨ **Scroll reveal and hover lift** on cards, staggered within each grid
+- ✨ **Scroll reveal and hover lift** on cards, staggered within each grid. Cards only slide, never fade from invisible, so screenshots and printing always show the full page
 - 🗺️ **Illustrated maps**: a UK chapter map and a Riverside Fields festival map, both hand-coded SVG
 - 🧑‍🤝‍🧑 **Illustrated committee portraits** in SVG, one reusable face with different hair, clothes and accessories
 - 📸 **Festival photo strip**: polaroid-style snapshots, which scroll sideways on phones
+- 👥 **Committee on phones**: the 4 officers first, the other 4 behind a "Show all 8" button, so the page stays short
 - 🗓️ **Programme tabs** for Saturday and Sunday on phones (both days side by side on wider screens), keyboard accessible with the WAI-ARIA tabs pattern
 - 📅 **"Add to calendar"** that generates an `.ics` file in the browser
 - 🎟️ **Ticket selector** with quantity steppers and a running total
@@ -144,7 +145,9 @@ AI was a mandatory part of this hackathon. Our workflow:
 4. **Image generation:** the four festival photos were generated with an AI image model (`gpt-image-2.5` through ElevenLabs), using prompts based on the brief's `image_prompts`. We picked the best of several variations, cropped them to 4:3 to remove anything that didn't fit a London setting, and compressed them to WebP. The page labels them as AI-generated illustrations.
 5. **Human refinement:** we then reviewed and hand-refined the output: fixing layout bugs, tuning the responsive breakpoints, checking accessibility, cutting unused code and testing with Lighthouse.
 
-Every line was reviewed by a human before it shipped.
+6. **AI-assisted review and testing:** we used **Claude Code** as a reviewer. It scored the site against the judging criteria, checked every `content.json` value against the page with a script, ran Lighthouse and automated browser tests (anchors, forms, tickets, overflow at 7 screen widths), found why mobile scored 99 and suggested the upgrades: maps, portraits, photos, day tabs and motion.
+
+Every change was reviewed by a human before it shipped.
 
 ## 📁 Project structure
 

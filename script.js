@@ -10,11 +10,32 @@
      styles.css skips rendering sections below the fold (content-visibility: auto),
      so the first paint only lays out the hero. Their real heights are unknown until
      they are rendered, which would make anchor links land in the wrong place.
-     So render everything once the visitor first interacts or arrives on a #link. */
+     So render everything as soon as the visitor first scrolls, taps, clicks or presses
+     a key, or arrives on a #link. Doing it on the first scroll means sections never
+     change height under a finger that is about to tap something further down. */
   const renderAll = () => document.documentElement.classList.add('cv-off');
   if (location.hash) renderAll();
   ['pointerdown', 'keydown'].forEach((type) =>
     window.addEventListener(type, renderAll, { once: true, capture: true, passive: true }));
+  window.addEventListener('scroll', () => requestAnimationFrame(renderAll), { once: true, passive: true });
+  // After load, render the remaining sections one at a time while the browser is idle,
+  // so full-page screenshots and quick scrolls never meet an unrendered section.
+  // One section per idle period keeps every piece of work small (no long tasks).
+  const pending = $$('main > .section, .site-footer');
+  const renderNext = () => {
+    const next = pending.shift();
+    if (!next) {
+      // everything is laid out: fetch the lazy festival photos too, so they are ready before anyone scrolls there
+      $$('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+      return;
+    }
+    next.classList.add('is-rendered');
+    requestIdleCallback(renderNext, { timeout: 2000 });
+  };
+  window.addEventListener('load', () => {
+    if ('requestIdleCallback' in window) setTimeout(() => requestIdleCallback(renderNext, { timeout: 2000 }), 1000);
+    else setTimeout(renderAll, 1500);
+  });
   window.addEventListener('hashchange', renderAll);
 
   /* ---------- Header: scrolled state, mobile menu ---------- */
@@ -148,6 +169,21 @@
       if (next) { e.preventDefault(); selectTab(next); next.focus(); }
     });
   });
+
+  /* ---------- Committee on phones: 4 officers first, the rest on request ---------- */
+  const passes = $('#passes');
+  const passesToggle = $('.passes-toggle');
+  if (passes && passesToggle) {
+    passesToggle.hidden = false; // CSS only shows it on phones
+    passesToggle.addEventListener('click', () => {
+      const open = !passes.classList.contains('is-expanded');
+      passes.classList.toggle('is-expanded', open);
+      passesToggle.setAttribute('aria-expanded', String(open));
+      passesToggle.textContent = open ? 'Show fewer' : 'Show all 8 committee members';
+      if (open) $('.pass-more h3', passes).scrollIntoView({ block: 'nearest' });
+      else passes.scrollIntoView({ block: 'start' });
+    });
+  }
 
   /* ---------- Add to calendar (.ics generated in the browser) ---------- */
   const icsBtn = $('[data-ics]');

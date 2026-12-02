@@ -94,7 +94,8 @@ em { font-style: italic; padding-right: .1em; }
    "auto" remembers each section's real height once it has been rendered. */
 main > .section, .site-footer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 /* script.js adds .cv-off on the first tap, click or key press (and on #links) so anchor jumps land exactly. */
-.cv-off main > .section, .cv-off .site-footer { content-visibility: visible; }
+.cv-off main > .section, .cv-off .site-footer,
+main > .section.is-rendered, .site-footer.is-rendered { content-visibility: visible; }
 .section-title { font-family: var(--f-display); font-stretch: 125%; font-weight: 800; font-size: var(--step-4); line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
 .section-title-light { color: #fff; }
 .section-lede { font-size: var(--step-1); color: var(--muted); max-width: 46ch; margin-top: 1rem; }
@@ -268,7 +269,7 @@ main > .section, .site-footer { content-visibility: auto; contain-intrinsic-size
 .vs-oct { width: 132px; height: 100px; border-radius: 4px; border-style: dashed; }
 .visa h3 { font-weight: 800; font-size: 1.15rem; line-height: 1.25; margin-bottom: .4rem; }
 .visa p { color: var(--muted); font-size: .975rem; line-height: 1.55; }
-.js .visa .visa-stamp { opacity: 0; transform: scale(1.6) rotate(calc(var(--r) - 14deg)); }
+.js .visa .visa-stamp { opacity: .18; transform: scale(1.6) rotate(calc(var(--r) - 14deg)); }
 .js .visa.is-stamped .visa-stamp { animation: stamp-in .42s cubic-bezier(.3,1.5,.5,1) forwards; }
 @keyframes stamp-in { to { opacity: .92; transform: rotate(var(--r)); } }
 
@@ -329,6 +330,7 @@ main > .section, .site-footer { content-visibility: auto; contain-intrinsic-size
 .hand-quote p::before { content: "\201C"; }
 .hand-quote p::after { content: "\201D"; }
 .committee { background: var(--sky-2); }
+.passes-toggle { display: none; }
 
 /* ---------- Festival ---------- */
 .festival {
@@ -540,9 +542,10 @@ body.modal-open { overflow: hidden; }
 
 /* ---------- Motion: reveal on scroll, hover lift ----------
    Uses the individual `translate` property so it never fights the cards' own `transform` (rotations, hovers).
-   Only opacity and translate change, so it stays cheap. script.js adds .reveal (not with reduced motion). */
-.js .reveal { opacity: 0; translate: 0 26px; transition: opacity .6s ease, translate .7s cubic-bezier(.2,.8,.2,1), transform .25s ease, box-shadow .25s ease; transition-delay: calc(var(--d, 0) * 90ms), calc(var(--d, 0) * 90ms), 0s, 0s; }
-.js .reveal.is-in { opacity: 1; translate: none; }
+   Content is never hidden: cards only slide up a little, so screenshots and printing always show everything.
+   script.js adds .reveal (not with reduced motion). */
+.js .reveal { translate: 0 22px; transition: translate .7s cubic-bezier(.2,.8,.2,1), transform .25s ease, box-shadow .25s ease; transition-delay: calc(var(--d, 0) * 90ms), 0s, 0s; }
+.js .reveal.is-in { translate: none; }
 @media (hover: hover) {
   .pass, .tk, .stall, .env, .pitch { transition: transform .25s ease, box-shadow .25s ease; }
   .pass:hover { transform: translateY(-5px); box-shadow: 0 1px 0 var(--line), 0 22px 40px rgba(11,16,51,.16); }
@@ -629,6 +632,8 @@ body.modal-open { overflow: hidden; }
   .uk-map { max-width: 250px; margin-inline: auto; }
   .stalls li:last-child { grid-column: 1 / -1; }
   .prog-days, .tix-list, .pitch-row, .envelopes { grid-template-columns: 1fr; }
+  .js .passes:not(.is-expanded) .pass-more { display: none; }
+  .js .passes-toggle:not([hidden]) { display: flex; width: 100%; margin-top: 1.5rem; }
   .prog-tabs { display: flex; gap: .5rem; margin-bottom: .5rem; }
   .prog-day:not(.is-active) { display: none; }
   .prog-day h4 { display: none; }
@@ -644,6 +649,13 @@ body.modal-open { overflow: hidden; }
   .tk { grid-template-columns: 1fr; }
   .tk-stub { flex-direction: row; border-left: 0; border-top: 2px dashed rgba(11,16,51,.3); }
   .tk-stub::before, .tk-stub::after { display: none; }
+}
+
+@media print {
+  .site-header, .to-top, .skip-link, .nav-toggle { position: static; }
+  .to-top, .modal { display: none; }
+  .js .reveal { translate: none; transition: none; }
+  main > .section, .site-footer { content-visibility: visible; }
 }
 
 @media (prefers-reduced-motion: reduce) {
