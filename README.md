@@ -17,7 +17,7 @@ Built for the **WEB '26 Hackathon**.
 
 **🔗 Live site: [rantau-uk-alpha.vercel.app](https://rantau-uk-alpha.vercel.app)**
 
-![Rantau UK preview](assets/og-image.jpg)
+![The hero: a sunny day over Kuala Lumpur and London, with the flight path between them](docs/hero-desktop.webp)
 
 </div>
 
@@ -30,6 +30,7 @@ Built for the **WEB '26 Hackathon**.
 
 - [The challenge](#-the-challenge)
 - [My solution](#-my-solution)
+- [A guided tour: what to try](#-a-guided-tour-what-to-try)
 - [Required sections](#-required-sections)
 - [Hackathon requirements checklist](#-hackathon-requirements-checklist)
 - [Screenshots](#-screenshots)
@@ -61,28 +62,43 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 
 ## 💡 My solution
 
-**Design concept: "Airmail".** *Merantau* means leaving home to make your way in the world. I told the story of the *anak rantau* journey through objects that travel between Malaysia and the UK:
+**Design concept: "Airmail", the journey of an *anak rantau*.** *Merantau* means leaving home to make your way in the world. The whole page is one journey from Kuala Lumpur to London, told through the things that travel with you: a flight, a passport, boarding passes, postcards and tickets.
 
-| Section | Design metaphor |
+| Where | The idea |
 |---|---|
-| Hero | A hand-written postcard that "lands" and gets postmarked on page load |
-| History | Passport visa stamps, one per milestone, which stamp in as you scroll |
-| About | A UK map of the 7 chapters next to an airport-style departures board |
-| Committee | Boarding passes with illustrated portraits, from each member's hometown in Malaysia to their UK base |
-| Flagship Event | Polaroid snapshots, an illustrated festival map, a row of *pasar malam* (night market) stalls and admit-one tickets |
-| Member voices | Postcards sent home |
+| **Hero** | *"Two homes, one sky."* A sunny day over the KL skyline and the London skyline. As you scroll, a plane flies from **KUL** to **LON** and the day turns to night: the sun sets, stars come out, the moon rises and both cities light up |
+| **Header** | A plane flies along the airmail stripe as you scroll, and a **Rantau passport** collects a stamp at each of the five required sections |
+| **About** | A letter, an ID card, postage-stamp facts, and an airport **departures board** whose chapter names flip into place while planes fly from London to each chapter on the map |
+| **History** | Passport visa stamps, one per milestone, that stamp in as you scroll |
+| **Vision & Mission** | The vision gets a highlighter swipe; the mission writes itself like wet ink |
+| **Committee** | **Boarding passes** that fly their route (KUL → LDN, IPH → BHM…), get their barcode scanned and are stamped BOARDED |
+| **Flagship Event** | Polaroid snapshots, *pasar malam* stalls, an illustrated venue map and tickets. When you reach the programme (Pasar Malam opens at 18:00), the gold section **turns to night**, with string lights and a rising moon |
+| **Member voices** | Postcards sent home, postmarked LEEDS and MANCHESTER as they arrive |
+| **Forms** | Every form ends on a keepsake: a festival **e-ticket**, a membership card, a crew pass on a lanyard, a stall awning, an airmail postcard or a sealed letter |
+| **Footer** | The journey ends: an **arrivals board** flips to LANDED as a plane touches down in London |
 
 **Palette:** airmail blue paper, navy, *bunga raya* (hibiscus) red and *songket* gold.
 **Typography:** Archivo for headings and body, Kalam for the hand-written touches.
+
+## 🧭 A guided tour: what to try
+
+1. **Scroll slowly through the hero.** Watch the plane fly from KUL to LON, the trail draw in behind it, the sunset, and the city windows light up. Scroll back up and it all rewinds.
+2. **Move your mouse** over the hero: the clouds and birds drift with it, and the postcards tilt.
+3. **Watch the passport** next to the logo collect a stamp at each section. Stamp all five for a small celebration.
+4. **Stop at the departures board** in About: the chapters flip in and planes fly out across the UK map. Hover or tap a chapter to light up its route.
+5. **Keep scrolling to the committee**: each boarding pass flies its route and gets stamped BOARDED.
+6. **In the festival section**, keep going until the programme: the section turns to night. Hover the map key to light up the map pins.
+7. **Reserve some tickets** (or join, volunteer, apply for a stall) to see your keepsake card.
+8. **Scroll to the very bottom** to land in London.
 
 ## ✅ Required sections
 
 | # | Requirement | Where it is on the page | What it includes |
 |---|---|---|---|
-| 1 | About | `#about` "What is Rantau UK?" | Intro letter, "who we are" fact card, key stats (42 associations, 7 chapters, 5,800+ members), regional chapters on a UK map and a departures board |
+| 1 | About | `#about` "What is Rantau UK?" | Intro letter, "who we are" fact card, key stats (42 associations, 7 chapters, 5,800+ members), regional chapters on a UK map and an animated departures board |
 | 2 | History | `#history` "Our story, stamp by stamp" | Timeline of 8 milestones, from 1998 to 2026 |
 | 3 | Vision & Mission | `#vision` | Vision statement, mission statement, four commitments (Connect, Support, Celebrate, Give back) and core values |
-| 4 | Committee | `#committee` "Meet the committee" | 8 committee members as boarding-pass cards, each with an illustrated SVG portrait and quote |
+| 4 | Committee | `#committee` "Meet the committee" | 8 committee members as boarding-pass cards, each with an illustrated SVG portrait, route and quote |
 | 5 | Flagship Event | `#festival` "Festival Rantau 2027" | Date, time and venue, past-year stats, photo strip, what's on, an illustrated venue map, a two-day programme, ticket prices, stall and volunteer calls to action |
 
 **Extra sections:** member testimonials ("Postcards from members"), Get involved, and Contact.
@@ -92,51 +108,81 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 | Requirement | Status | How it is met |
 |---|:---:|---|
 | Five required sections | ✅ | About, History, Vision & Mission, Committee and Flagship Event (see the table above) |
-| **All content from `content.json`** | ✅ | Every field is on the page, including the optional extras (testimonials, get involved), contact details and footer. I checked this with a script that compares every value in `content.json` against the page text. |
-| Responsive website | ✅ | Fluid layout with breakpoints at 1100, 960, 640 and 380 px, plus a mobile menu |
-| Frontend only | ✅ | Static HTML, CSS and JS. No backend, no database, no `fetch` calls and no storage. Forms are mock forms that show a success message and keep nothing. |
+| **All content from `content.json`** | ✅ | Every value in `content.json` (v2.1) is on the page: 203 of 203, including the optional extras, contact details and footer. I check this with a script that compares every value against the page text, and in a real browser at several screen widths. No content is hidden behind an animation |
+| Responsive website | ✅ | Fluid layout with breakpoints at 1180, 1100, 960, 640, 420, 380 and 340 px, a landscape-phone layout and a mobile menu. Tested on 11 simulated devices (phones, tablets, laptop, desktop, 2K) and checked for sideways scrolling and text overflow at 17 widths from 320 to 1440 px |
+| Frontend only | ✅ | Static HTML, CSS and JS. No backend, no database, no `fetch` calls and no storage. Forms are mock forms that show a keepsake card and keep nothing |
 | Website is live | ✅ | Deployed on Vercel: [rantau-uk-alpha.vercel.app](https://rantau-uk-alpha.vercel.app) |
-| Creative and optimised animation | ✅ | Postcard landing, a postmark, stamps that land on scroll, cards that rise into place as you scroll and lift on hover. Every animation changes only `transform`, `translate` or `opacity`, and all of them switch off for `prefers-reduced-motion`. Photos are WebP (30–65 KB each) and lazy-loaded, and the site scores 100 on Lighthouse. |
+| Creative and optimised animation | ✅ | A scroll-driven flight from day to night, a passport that collects stamps, a split-flap departures board, boarding passes that board, a festival that turns to night, a landing in the footer and keepsake cards for every form. Every animation changes only `transform` or `opacity` (plus a few small SVG strokes), pauses when off screen, and switches off for `prefers-reduced-motion`. See [Performance](#-performance-and-accessibility) |
 | Visible "Demo content — fictional organisation" label | ✅ | Shown in the sticky header on every scroll position |
 | Social links use `#` | ✅ | Handles are shown as text and linked to `#`; the page has no external links |
-| No real map | ✅ | No map is embedded; Riverside Fields is shown as a hand-drawn SVG illustration, labelled "fictional venue, not to scale" |
+| No real map | ✅ | No map is embedded; Riverside Fields is a hand-drawn SVG illustration labelled "fictional venue, not to scale". The UK map and the skylines are also hand-drawn SVG |
 | Own logo, no BPN UK branding or official crests | ✅ | Original wau and hibiscus logo, hand-drawn in SVG |
-| UK time zone | ✅ | The countdown targets 11:00 BST (UTC+1) on 12 June 2027, and all times on the page are labelled as UK time |
+| UK time zone | ✅ | The countdown targets 11:00 BST (UTC+1) on 12 June 2027, the hero clock shows the live time in London (`Europe/London`), and all times on the page are labelled as UK time |
 | AI used | ✅ | See [How I used AI](#-how-i-used-ai) |
 
 ## 📸 Screenshots
 
-**Desktop**
+**The hero flight: day to night**
 
-![Hero: a postcard lands and gets postmarked](docs/hero-desktop.webp)
-
-| History: passport stamps | Flagship event: photo strip and stalls |
+| Sunny KL and London | Night falls as the plane lands |
 |---|---|
-| ![History section with passport visa stamps](docs/history-desktop.webp) | ![Festival photo strip and What's on stalls](docs/festival-desktop.webp) |
+| ![The hero in daylight](docs/hero-desktop.webp) | ![The hero at night, with lit windows, a glowing London Eye and the plane approaching LON](docs/hero-night-desktop.webp) |
 
-**Phone**
+**Through the page**
 
-| Hero | Committee boarding passes | Programme day tabs |
+| Departures board and chapter map | Boarding passes, stamped BOARDED |
+|---|---|
+| ![Chapter names flipping into place while planes fly across the UK map](docs/board-desktop.webp) | ![Committee boarding passes with flown routes, barcodes and BOARDED stamps](docs/committee-desktop.webp) |
+
+| History: passport stamps | The festival turns to night |
+|---|---|
+| ![History section with passport visa stamps](docs/history-desktop.webp) | ![The festival section at night with string lights over the programme](docs/festival-night-desktop.webp) |
+
+**On a phone**
+
+| Hero | Ticket keepsake: an e-ticket | Volunteer keepsake: a crew pass |
 |---|---|---|
-| ![Hero on a phone](docs/hero-mobile.webp) | ![Committee boarding pass on a phone](docs/committee-mobile.webp) | ![Festival programme with Saturday and Sunday tabs on a phone](docs/festival-mobile.webp) |
+| ![The hero on a phone](docs/hero-mobile.webp) | ![A festival e-ticket after reserving tickets](docs/eticket-mobile.webp) | ![A volunteer crew pass on a lanyard](docs/keepsake-mobile.webp) |
+
+| Committee boarding pass | Programme day tabs |
+|---|---|
+| ![Committee boarding pass on a phone](docs/committee-mobile.webp) | ![Festival programme with Saturday and Sunday tabs on a phone](docs/festival-mobile.webp) |
 
 ## ✨ Features
 
-- ⏳ **Live countdown** to Festival Rantau (12 June 2027, 11:00 UK time)
-- 📮 **Animated hero postcard** and **passport stamps** that appear as you scroll
-- ✨ **Scroll reveal and hover lift** on cards, staggered within each grid. Cards only slide, never fade from invisible, so screenshots and printing always show the full page
-- 🗺️ **Illustrated maps**: a UK chapter map and a Riverside Fields festival map, both hand-coded SVG
-- 🧑‍🤝‍🧑 **Illustrated committee portraits** in SVG, one reusable face with different hair, clothes and accessories
-- 📸 **Festival photo strip**: polaroid-style snapshots, which scroll sideways on phones
-- 👥 **Committee on phones**: the 4 officers first, the other 4 behind a "Show all 8" button, so the page stays short
-- 🗓️ **Programme tabs** for Saturday and Sunday on phones (both days side by side on wider screens), keyboard accessible with the WAI-ARIA tabs pattern
-- 📅 **"Add to calendar"** that generates an `.ics` file in the browser
-- 🎟️ **Ticket selector** with quantity steppers and a running total
+**The journey**
+
+- ✈️ **Scroll-driven hero flight** from KUL to LON over hand-drawn skylines of both cities. The trail draws in behind the plane, and the LON tag pings when it lands
+- 🌇 **Day to night**: the sun sets through a warm dusk, stars appear, a crescent moon rises, windows light up in the KL towers and London's buildings, and the London Eye becomes a ring of lights. The hero text turns light to stay readable
+- 🕰️ **Two clocks**: the live time in London and back home in Kuala Lumpur, with faces that turn navy at night
+- 🛂 **Rantau passport** in the header that stamps each required section and celebrates when all five are collected
+- 🛫 **Header journey**: a plane flies along the airmail stripe as you scroll down the page
+- 🛬 **Arrivals in the footer**: the board flips from EN ROUTE to LANDED as the plane touches down, and the tagline writes itself
+
+**Section by section**
+
+- 🪧 **Split-flap departures board**: the chapter names shuffle into place letter by letter, and as each row lands a plane flies from London to that chapter on the map. Hover, tap or tab to a chapter to light its route
+- 📮 **Passport stamps** for each history milestone, stamped in as you scroll
+- 🖍️ **Vision highlighter and wet-ink mission**
+- 🎫 **Boarding passes that board**: each committee pass flies its route, has its barcode scanned and is stamped BOARDED
+- 🌙 **Festival day to night** at the Pasar Malam, with twinkling string lights and a moon rising behind the programme
+- 🗺️ **Linked festival map**: the map key and the numbered pins light each other up
+- 🏷️ **Postmarked member postcards**
+- 🎨 **A calm backdrop for every section**: a flight arc for About, passport guilloche for History, a songket band for Vision, a contrail for the Committee, a batik hibiscus for Get involved and a compass rose for Contact
+
+**Practical**
+
+- ⏳ **Live flip-clock countdown** to Festival Rantau (12 June 2027, 11:00 UK time)
+- 🎟️ **Ticket picker** with joined steppers and a running total, ending on a festival **e-ticket**
+- 🗂️ **Keepsake cards** for every form: membership card, crew pass, stall awning, airmail postcard and sealed letter
 - 📝 **Mock forms** in a native `<dialog>`: join, volunteer, apply for a stall, affiliate, partner and tickets
-- 📱 **Fully responsive**, with a mobile menu, scroll-spy navigation and a back-to-top button
-- ♿ **Accessible**: skip link, visible focus styles, semantic landmarks, ARIA labels and `prefers-reduced-motion` support
+- 📅 **"Add to calendar"** that generates an `.ics` file in the browser
+- 🗓️ **Programme tabs** for Saturday and Sunday on phones, keyboard accessible with the WAI-ARIA tabs pattern
+- 👥 **Committee on phones**: the 4 officers first, the other 4 behind a "Show all 8" button
+- 📱 **Fully responsive**, including a slim header for phones held sideways, a mobile menu, scroll-spy navigation and a back-to-top button
+- ♿ **Accessible**: skip link, visible focus styles, semantic landmarks, ARIA labels; all decoration is `aria-hidden` and every motion respects `prefers-reduced-motion`
 - 🔍 **SEO ready**: meta description, Open Graph and Twitter cards, and `schema.org` Event structured data
-- 🎨 **Illustrations hand-coded in SVG**: logo, icons, postcards, maps and portraits. No stock images and no icon library
+- ✏️ **Everything drawn by hand in SVG**: logo, icons, skylines, maps, portraits, kites, postcards and backgrounds. No stock images and no icon library
 - 📭 **Custom 404 page**: "Return to sender", in the same airmail style
 
 ## 🛠 Tech stack
@@ -145,9 +191,9 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 |---|---|
 | Markup | HTML5 (semantic) |
 | Styling | CSS3 (custom properties, Grid, Flexbox), no framework |
-| Interactivity | Vanilla JavaScript (ES6+), no dependencies |
+| Interactivity | Vanilla JavaScript (ES6+), no dependencies: `IntersectionObserver`, the Web Animations API, `Intl.DateTimeFormat` for the London and KL clocks |
 | Fonts | Archivo and Kalam, self-hosted as `woff2` |
-| Graphics | Inline SVG sprite and illustrations; AI-generated festival photos as WebP |
+| Graphics | Inline SVG illustrations and CSS-only backgrounds; AI-generated festival photos as WebP |
 | Hosting | Vercel (static, with cache and security headers in `vercel.json`) |
 
 **Why no framework?** A landing page doesn't need one. With no build step, the site loads fast, deploys in seconds, and any future maintainer can edit it with a text editor.
@@ -157,11 +203,11 @@ The use of AI was mandatory, and the site had to be deployed on a free Vercel ac
 AI was a mandatory part of this hackathon. My workflow:
 
 1. **Planning:** I gave the project brief and `content.json` to **Claude by Anthropic** and used it to plan the page structure and where each piece of content goes.
-2. **Design direction:** I used AI to explore visual ideas, then chose the "Airmail" theme of postcards, stamps and boarding passes.
-3. **Building:** AI helped write the HTML, CSS, JavaScript and SVG illustrations, which I then edited by hand.
+2. **Design direction:** I used AI to explore visual ideas, then chose the "Airmail" theme of postcards, stamps and boarding passes, and later pushed it further into one KL-to-London journey.
+3. **Building:** AI helped write the HTML, CSS, JavaScript and SVG illustrations, which I then reviewed and edited by hand.
 4. **Image generation:** the four festival photos were generated with an AI image model (`gpt-image-2.5` through ElevenLabs), using prompts based on the brief's `image_prompts`. I picked the best of several variations, cropped them to 4:3 to remove anything that didn't fit a London setting, and compressed them to WebP. The page labels them as AI-generated illustrations.
-5. **Human refinement:** I reviewed and refined the output by hand: fixing layout bugs, tuning the responsive breakpoints, checking accessibility, cutting unused code and testing with Lighthouse.
-6. **AI-assisted review and testing:** I used **Claude Code** as a reviewer. It scored the site against the judging criteria, checked every `content.json` value against the page with a script, ran Lighthouse and automated browser tests (anchors, forms, tickets, overflow at 7 screen widths), found why mobile scored 99 and suggested the upgrades: maps, portraits, photos, day tabs and motion.
+5. **Iterating on the creative layer:** I worked with **Claude Code** in short loops: I described what I wanted (for example "a sunny city becoming a dark city flight scene"), looked at it in my browser, and asked for changes when something felt off. The kites were removed because they felt messy, the flight path was redrawn as one simple arc, and the section backgrounds were toned down twice until they felt calm.
+6. **AI-assisted testing:** Claude Code checked every `content.json` value against the page with a script, ran automated browser tests on 11 simulated devices (menus, tabs, forms, tickets, anchors, sideways scrolling at 17 widths, reduced motion), took screenshots for me to review, and measured scroll smoothness. When a feature made phones stutter, it profiled which layer was responsible and fixed it.
 
 I reviewed every change before it shipped.
 
@@ -169,10 +215,10 @@ I reviewed every change before it shipped.
 
 ```
 Rantau_UK/
-├── index.html          # All page content and markup
+├── index.html          # All page content and markup, including the inline SVG illustrations
 ├── 404.html            # "Return to sender" error page (Vercel serves it automatically)
-├── styles.css          # Design system and responsive layout
-├── script.js           # Interactions (vanilla JS, about 10 KB)
+├── styles.css          # Design system, responsive layout and the CSS-only backgrounds
+├── script.js           # Interactions and the creative layer (vanilla JS, about 15 KB gzipped)
 ├── assets/
 │   ├── fonts/          # Self-hosted Archivo and Kalam (woff2, SIL OFL)
 │   ├── img/            # Festival photos (AI-generated, WebP)
@@ -222,28 +268,39 @@ vercel --prod   # production deployment
 
 ## 📊 Performance and accessibility
 
-Lighthouse scores (Lighthouse 12, mobile = simulated slow 4G with a 4× CPU slowdown):
+**Size.** HTML, CSS and JavaScript together are about 64 KB gzipped, with no frameworks or libraries. Every illustration and background is inline SVG or CSS, so there are no extra image requests apart from the four lazy-loaded festival photos.
 
-| Device | Performance | Accessibility | Best Practices | SEO |
-|---|:---:|:---:|:---:|:---:|
-| 📱 Mobile | 100 | 100 | 100 | 100 |
-| 🖥️ Desktop | 100 | 100 | 100 | 100 |
+**Smoothness**, measured in headless Chrome while scrolling the whole page:
+
+| Device | Scrolling | Layout shift (CLS) |
+|---|---|---|
+| 🖥️ Laptop, desktop and 2K screens | 58–60 fps | 0 |
+| 📱 Tablets (iPad mini, iPad Pro, landscape) | 58–60 fps | 0 |
+| 📱 Phones, with the CPU slowed down 4× to mimic a mid-range phone | about 40–50 fps (varies run to run) | 0 |
+
+**Lighthouse** scored 100 for Performance, Accessibility, Best Practices and SEO on both mobile and desktop (Lighthouse 12, mobile = simulated slow 4G with a 4× CPU slowdown). This was measured before the creative layer was added.
 
 What keeps it fast:
 
-- No frameworks, deferred JavaScript, and inline SVG for illustrations
-- Photos are WebP with set `width`/`height` (no layout shift) and `loading="lazy"`
-- Two subset fonts, preloaded, with `font-display: swap`
-- **`content-visibility: auto`** on every section below the hero, so the first paint only lays out the hero. This took Total Blocking Time from about 100–340 ms down to 0–40 ms. Sections are rendered one at a time while the browser is idle, and all at once on the visitor's first scroll, tap, click or key press (or when they arrive on a `#link`), so anchor links still land exactly.
-- Animations change only `transform`, `translate` and `opacity`, and the scroll-reveal observer is set up on the first scroll, not during page load
-- Long-term caching for `/assets` through `vercel.json`
+- **Only cheap properties animate.** Motion uses `transform` and `opacity`, which the graphics chip handles without re-laying out the page
+- **The day-to-night change updates about a dozen layers, not the scene.** Each sky, star, city and sea layer is its own compositor layer, and only its opacity changes on scroll. An earlier version restyled around 400 skyline elements on every scroll frame; fixing that brought phone scrolling back to normal
+- **Nothing runs off screen.** The hero's clouds, birds and London Eye, the festival lights and the footer landing pause or wait until they are in view (`IntersectionObserver`)
+- **The departures board contains its own layout** (`contain: layout`), so letter swaps never re-lay-out the rest of the page
+- **`content-visibility: auto`** on every section below the hero, so the first paint only lays out the hero. Sections are rendered while the browser is idle, and all at once on the first interaction, so anchor links still land exactly
+- **Photos** are WebP with set `width`/`height` (no layout shift) and `loading="lazy"`
+- **Two subset fonts**, preloaded, with `font-display: swap`
+- **Long-term caching** for `/assets` through `vercel.json`
+
+**Accessibility.** All decoration (the hero scene, stamps, postmarks, confetti, map planes) is `aria-hidden`. The departures board keeps the real chapter names for screen readers while the letters shuffle. With `prefers-reduced-motion`, the stamps, passes and footer show their final state straight away, nothing shuffles or flies, and the hero follows the scroll without smoothing.
 
 ## 🧗 Challenges and what I learned
 
 - **Making AI images fit the brief.** Some generated festival photos showed a Kuala Lumpur skyline and palm trees, which does not fit an event in London. I generated several variations of each, picked the best and cropped out anything that gave the setting away.
-- **Accessible interactions without a library.** I built the dialog, tabs and mobile menu by hand. That meant learning the WAI-ARIA patterns properly: focus handling, `Escape` to close, and arrow-key navigation.
-- **Motion that respects users.** Every animation, including the postcard landing and the stamps, switches off when the visitor has `prefers-reduced-motion` turned on.
-- **Performance budget.** Drawing every illustration as SVG and subsetting the fonts kept the page light. Mobile still scored 99 because the browser was styling and laying out the whole page at once, then again when each font arrived. Skipping off-screen sections with `content-visibility` brought it to 100.
+- **Creative without hiding content.** The brief requires every `content.json` value on the page, so I avoided ideas like flip cards or swipe stacks that hide text behind an interaction. All the motion decorates content that is already visible.
+- **A flight path that never crosses the text.** The first flight paths climbed straight through the headline. The final arc is calculated from the real layout every time, so its highest point always stays in the open sky below the content.
+- **Keeping it smooth on phones.** The day-to-night effect first made phones stutter. Profiling showed every scroll frame was restyling the whole scene, so I changed it to fade a few separate layers instead.
+- **Listening to feedback.** Some ideas didn't survive testing in a real browser: the cursor-following kites felt messy, and the first section backgrounds were too busy. Removing and simplifying made the page better.
+- **Accessible interactions without a library.** I built the dialog, tabs, passport panel and mobile menu by hand, following the WAI-ARIA patterns: focus handling, `Escape` to close, and arrow-key navigation.
 
 ## 🔮 What's next
 
@@ -264,7 +321,7 @@ If this design is taken forward as a real community website:
 ## 🙏 Credits
 
 - **Fonts:** [Archivo](https://fonts.google.com/specimen/Archivo) and [Kalam](https://fonts.google.com/specimen/Kalam), both under the SIL Open Font License
-- **Illustrations, icons and portraits:** hand-coded SVG, made for this project
+- **Illustrations, icons, skylines, maps and portraits:** hand-coded SVG, made for this project
 - **Festival photos:** AI-generated for this fictional event
 - **AI assistance:** Claude by Anthropic
 - **Hackathon:** WEB '26

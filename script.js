@@ -684,12 +684,175 @@
     }, { rootMargin: '0px 0px -45% 0px' }).observe(prog);
   }
 
-  /* ---------- Hero: kites rest when off screen; postcards tilt toward the pointer ---------- */
-  const kites = $('.kites');
+  /* ---------- Hero: "Two homes, one sky", a flight from sunny KL to London at night ----------
+     Scrolling flies the plane along its route from KUL to LON. As it flies, the day turns to night:
+     the sun sets through a warm dusk, stars come out, the moon rises, windows light up in both
+     skylines, and the hero text turns light so it stays readable. Clouds and birds drift a little
+     with the pointer. Everything here is decoration (aria-hidden); the scene only changes opacity
+     and transforms, and it follows the scroll directly (no easing) for prefers-reduced-motion. */
   const hero = $('.hero');
-  if (kites && hero && hasIO) {
-    new IntersectionObserver(([e]) => kites.classList.toggle('is-paused', !e.isIntersecting)).observe(hero);
+  const scene = $('.hero-scene');
+  if (hero && scene) {
+    const arcSvg = $('.flight-arc', scene);
+    const arcPath = $('.flight-route', arcSvg);
+    const trail = $('.flight-trail', arcSvg);
+    let trailLen = 0;
+    const jet = $('.flight-plane', scene);
+    const kl = $('.skyline-kl', scene);
+    const ldn = $('.skyline-ldn', scene);
+    const tagKul = $('.tag-kul', scene);
+    const tagLon = $('.tag-lon', scene);
+    const clouds = $('.clouds', scene);
+    const birds = $('.birds', scene);
+
+    // night versions of both skylines and the sea, cross-faded in as the sky darkens; buildings get lit windows
+    [kl, ldn, $('.sea', scene)].forEach((el) => {
+      const night = el.cloneNode(true);
+      night.classList.add('is-night-layer');
+      night.querySelectorAll('.sk-back rect, .sk-front > path:not([class]), .sk-front > rect').forEach((b) => {
+        if (b.tagName.toLowerCase() === 'rect' && Number(b.getAttribute('height')) <= 8) return; // not the ground strip or skybridge
+        const lit = b.cloneNode(false);
+        lit.setAttribute('class', 'win');
+        b.after(lit);
+      });
+      el.after(night);
+    });
+
+    let route = [];
+    let lengths = [0];
+    let total = 0;
+    let startY = 0;
+    let heroH = 1;
+    const pointAt = (dist) => {
+      let i = 1;
+      while (i < route.length - 1 && lengths[i] < dist) i++;
+      const p = route[i - 1];
+      const q = route[i];
+      const k = (dist - lengths[i - 1]) / ((lengths[i] - lengths[i - 1]) || 1);
+      return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, a: Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI };
+    };
+
+    // measure the scene: the route from the KL towers to Big Ben, and where the KUL / LON tags sit
+    const layout = () => {
+      const H = hero.getBoundingClientRect();
+      const W = H.width;
+      const Ht = H.height;
+      const a = kl.getBoundingClientRect();
+      const b = ldn.getBoundingClientRect();
+      const A = { x: a.left - H.left + a.width * 0.342, y: a.top - H.top - 10 };                 // above the twin towers
+      const B = { x: b.left - H.left + b.width * (122 / 560), y: b.top - H.top + b.height * 0.02 - 10 }; // above Big Ben
+      // one graceful arc from KUL to LON, like a route on an airline map. Its highest point stays in the
+      // open sky below the hero content, so it never crosses the text, the cards or the postcards.
+      const grid = $('.hero-grid').getBoundingClientRect();
+      const peak = Math.min(A.y - 40, grid.bottom - H.top + 28);
+      const C = { x: (A.x + B.x) / 2, y: 2 * peak - (A.y + B.y) / 2 };
+      route = [];
+      for (let i = 0; i <= 80; i++) {
+        const t = i / 80;
+        const u = 1 - t;
+        route.push({ x: u * u * A.x + 2 * u * t * C.x + t * t * B.x, y: u * u * A.y + 2 * u * t * C.y + t * t * B.y });
+      }
+      lengths = [0];
+      for (let i = 1; i < route.length; i++) lengths.push(lengths[i - 1] + Math.hypot(route[i].x - route[i - 1].x, route[i].y - route[i - 1].y));
+      total = lengths[lengths.length - 1];
+      startY = A.y;
+      heroH = Ht;
+      arcSvg.setAttribute('viewBox', `0 0 ${W.toFixed(0)} ${Ht.toFixed(0)}`);
+      const d = `M${A.x.toFixed(1)} ${A.y.toFixed(1)}Q${C.x.toFixed(1)} ${C.y.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`;
+      arcPath.setAttribute('d', d);
+      trail.setAttribute('d', d);
+      trailLen = trail.getTotalLength();
+      trail.style.strokeDasharray = `${trailLen.toFixed(1)} ${trailLen.toFixed(1)}`;
+      const hzTop = $('.horizon', scene).getBoundingClientRect().top - H.top; // the tags sit inside the horizon box
+      tagKul.style.left = A.x + 'px'; tagKul.style.top = (A.y - hzTop + 2) + 'px';
+      tagLon.style.left = B.x + 'px'; tagLon.style.top = (B.y - hzTop + 2) + 'px';
+      scene.classList.add('is-placed');
+    };
+
+    // 0 at the top of the page (sunny), 1 once the horizon is fully on screen (night)
+    const progress = () => {
+      const range = Math.max(250, hero.offsetHeight - window.innerHeight * 0.6);
+      return Math.min(1, Math.max(0, window.scrollY / range));
+    };
+    // set opacity on just the layers that change (each is its own compositor layer), so a scroll frame
+    // never restyles or repaints the whole scene
+    const skyDusk = $('.sky-dusk', scene);
+    const skyNight = $('.sky-night', scene);
+    const stars = $('.sky-stars', scene);
+    const sun = $('.sky-body', scene);
+    const moon = $('.sky-moon', scene);
+    const nightLayers = [...scene.querySelectorAll('.is-night-layer')];
+    const paint = (p) => {
+      const dusk = Math.max(0, 1 - Math.abs(p * 2 - 1) * 1.3); // peaks halfway
+      skyDusk.style.opacity = dusk.toFixed(3);
+      skyNight.style.opacity = p.toFixed(3);
+      stars.style.opacity = Math.max(0, (p - 0.55) / 0.45).toFixed(3);
+      sun.style.transform = 'translateY(' + (p * 380).toFixed(1) + 'px)';
+      sun.style.opacity = Math.max(0, 1 - p * 1.25).toFixed(3);
+      sun.style.setProperty('--dusk', dusk.toFixed(3));
+      moon.style.translate = '0 ' + ((1 - p) * 260).toFixed(1) + 'px';
+      moon.style.opacity = Math.max(0, (p - 0.35) / 0.65).toFixed(3);
+      if (trailLen) trail.style.strokeDashoffset = (trailLen * (1 - (0.06 + p * 0.86))).toFixed(1);
+      scene.classList.toggle('is-landed', p > 0.97);
+      clouds.style.opacity = (1 - p * 0.62).toFixed(3);
+      birds.style.opacity = (1 - p).toFixed(3);
+      nightLayers.forEach((el) => { el.style.opacity = p.toFixed(3); });
+      hero.classList.toggle('is-dark', p > 0.45);
+      scene.classList.toggle('is-night-on', p > 0.5);
+      if (total > 0) {
+        const pt = pointAt(total * (0.06 + p * 0.86));
+        const s = 0.8 + Math.min(0.45, Math.max(0, (startY - pt.y) / heroH) * 0.8); // a little bigger as it climbs
+        jet.style.transform = `translate(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px) rotate(${pt.a.toFixed(1)}deg) scale(${s.toFixed(2)})`;
+        jet.style.opacity = '1';
+      }
+    };
+    let target = progress();
+    let shown = target;
+    let easing = false;
+    const ease = () => {
+      shown = reduceMotion || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * 0.16;
+      paint(shown);
+      if (shown !== target) requestAnimationFrame(ease);
+      else easing = false;
+    };
+    window.addEventListener('scroll', () => {
+      target = progress();
+      if (!easing) { easing = true; requestAnimationFrame(ease); }
+    }, { passive: true });
+
+    layout();
+    paint(shown);
+    window.addEventListener('load', () => { layout(); paint(shown); }); // fonts and late layout can move the skylines
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { layout(); target = progress(); shown = target; paint(shown); }, 150);
+    }, { passive: true });
+
+    // pause the clouds, birds, waves and the London Eye while the hero is off screen
+    if (hasIO) new IntersectionObserver(([e]) => scene.classList.toggle('is-paused', !e.isIntersecting)).observe(hero);
+
+    // clouds and birds drift a little with the pointer (depth), easing via a CSS transition
+    if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let queued = false;
+      let px = 0;
+      let py = 0;
+      hero.addEventListener('pointermove', (e) => {
+        px = e.clientX / window.innerWidth - 0.5;
+        py = e.clientY / window.innerHeight - 0.5;
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          clouds.style.translate = `${(-px * 36).toFixed(1)}px ${(-py * 14).toFixed(1)}px`;
+          birds.style.translate = `${(-px * 20).toFixed(1)}px ${(-py * 10).toFixed(1)}px`;
+          queued = false;
+        });
+      }, { passive: true });
+      hero.addEventListener('pointerleave', () => { clouds.style.translate = ''; birds.style.translate = ''; });
+    }
   }
+
+  /* ---------- Hero: postcards tilt toward the pointer ---------- */
   const heroArt = $('.hero-art');
   if (hero && heroArt && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let tilt = false;
