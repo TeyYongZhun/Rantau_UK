@@ -97,16 +97,28 @@
   if (cd) {
     const parts = { d: $('[data-cd="d"]', cd), h: $('[data-cd="h"]', cd), m: $('[data-cd="m"]', cd), s: $('[data-cd="s"]', cd) };
     const pad = (n) => String(n).padStart(2, '0');
+    let ticked = false;
+    // split-flap: a digit tile flips down whenever its number changes
+    const setFlip = (el, value) => {
+      const v = String(value);
+      if (el.textContent === v) return;
+      el.textContent = v;
+      if (ticked && !reduceMotion && el.animate) {
+        el.animate([{ transform: 'perspective(260px) rotateX(-88deg)' }, { transform: 'perspective(260px) rotateX(0)' }],
+          { duration: 380, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+      }
+    };
     const tick = () => {
       let diff = Math.max(0, target - Date.now());
       const d = Math.floor(diff / 864e5); diff -= d * 864e5;
       const h = Math.floor(diff / 36e5); diff -= h * 36e5;
       const m = Math.floor(diff / 6e4); diff -= m * 6e4;
       const s = Math.floor(diff / 1e3);
-      parts.d.textContent = d;
-      parts.h.textContent = pad(h);
-      parts.m.textContent = pad(m);
-      parts.s.textContent = pad(s);
+      setFlip(parts.d, d);
+      setFlip(parts.h, pad(h));
+      setFlip(parts.m, pad(m));
+      setFlip(parts.s, pad(s));
+      ticked = true;
     };
     tick();
     setInterval(tick, 1000);
@@ -400,6 +412,348 @@
     $('[data-et-count]', body).textContent = people + (people === 1 ? ' ticket' : ' tickets');
     $('.success [data-close]', body).focus({ preventScroll: true });
     modal.scrollTop = 0; // show the card from the top, even on short screens
+  }
+
+  /* =========================================================
+     Creative layer. Nothing here adds or hides content: it only
+     decorates what is already on the page, and every motion
+     respects prefers-reduced-motion.
+     ========================================================= */
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const hasIO = 'IntersectionObserver' in window;
+
+  /* ---------- Scroll journey + passport visibility (one rAF per scroll) ---------- */
+  const journey = $('.journey');
+  const plane = journey && $('.journey-plane', journey);
+  const trail = journey && $('.journey-trail', journey);
+  const pw = $('[data-passport]');
+  let travel = 0;
+  const measureJourney = () => { if (journey) travel = journey.clientWidth - plane.getBoundingClientRect().width; };
+  const onJourney = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    if (journey) {
+      plane.style.transform = `translateX(${(p * travel).toFixed(1)}px)`;
+      trail.style.transform = `scaleX(${p.toFixed(4)})`;
+    }
+  };
+  let journeyTick = false;
+  window.addEventListener('scroll', () => {
+    if (!journeyTick) { journeyTick = true; requestAnimationFrame(() => { onJourney(); journeyTick = false; }); }
+  }, { passive: true });
+  window.addEventListener('resize', () => { measureJourney(); onJourney(); }, { passive: true });
+  measureJourney(); onJourney();
+
+  /* ---------- Rantau passport: a stamp for each of the five main sections ---------- */
+  if (pw && hasIO) {
+    const btn = $('.pw-btn', pw);
+    const panel = $('.pw-panel', pw);
+    const toast = $('[data-pw-toast]', pw);
+    const stops = $$('.pw-stops li', pw);
+    const got = new Set();
+    let toastTimer;
+    const say = (msg, ms) => {
+      toast.textContent = msg;
+      toast.classList.add('is-on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-on'), ms || 2200);
+    };
+    const confetti = () => {
+      if (reduceMotion) return;
+      const from = $('.pw-book', pw).getBoundingClientRect();
+      const burst = Object.assign(document.createElement('div'), { className: 'pw-burst' });
+      burst.setAttribute('aria-hidden', 'true');
+      document.body.append(burst);
+      setTimeout(() => burst.remove(), 1600);
+      const colours = ['#B4182D', '#F5C400', '#2A3A8C', '#1F7A5A', '#FFFFFF'];
+      for (let i = 0; i < 22; i++) {
+        const c = document.createElement('span');
+        const a = Math.PI * (0.08 + Math.random() * 0.84); // spray down out of the header
+        const dist = 90 + Math.random() * 140;
+        c.className = 'pw-confetti';
+        c.style.background = colours[i % colours.length];
+        c.style.setProperty('--x', (Math.cos(a) * dist).toFixed(0) + 'px');
+        c.style.setProperty('--y', (Math.sin(a) * dist).toFixed(0) + 'px');
+        c.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+        c.style.animationDelay = (Math.random() * 120).toFixed(0) + 'ms';
+        c.style.left = (from.left + from.width / 2).toFixed(0) + 'px';
+        c.style.top = (from.top + from.height / 2).toFixed(0) + 'px';
+        burst.append(c);
+      }
+    };
+    const setOpen = (open) => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+    const stamp = (id) => {
+      if (got.has(id)) return;
+      const li = stops.find((l) => l.dataset.stop === id);
+      if (!li) return;
+      got.add(id);
+      li.classList.add('is-stamped');
+      $('.pw-state', li).textContent = 'Stamped';
+      $('[data-pw-count]', pw).textContent = got.size;
+      $('[data-pw-sr]', pw).textContent = got.size;
+      if (!reduceMotion) {
+        $('.pw-book', pw).animate([{ transform: 'none' }, { transform: 'scale(1.3) rotate(-10deg)' }, { transform: 'none' }],
+          { duration: 520, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+      }
+      if (got.size === stops.length) {
+        pw.classList.add('is-complete');
+        say('Passport complete! You visited all five stops.', 3800);
+        confetti();
+      } else {
+        say(`Stamped: ${$('.pw-name', li).textContent} (${got.size}/${stops.length})`);
+      }
+    };
+    const stopIO = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) stamp(e.target.id); });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    stops.forEach((l) => { const s = document.getElementById(l.dataset.stop); if (s) stopIO.observe(s); });
+    btn.addEventListener('click', () => setOpen(panel.hidden));
+    panel.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
+    document.addEventListener('click', (e) => { if (!panel.hidden && !pw.contains(e.target)) setOpen(false); });
+  }
+
+  /* ---------- Departures board + chapter map ---------- */
+  const board = $('.board');
+  const ukMap = $('.uk-map');
+  if (board && ukMap) {
+    const rows = $$('.board-row', board);
+    const groups = [...ukMap.children].filter((n) => n.tagName.toLowerCase() === 'g');
+    const routes = [...groups[0].querySelectorAll('path')]; // London to chapters 2–7, in order
+    const pins = groups.slice(1);                              // chapters 1–7, in order
+    pins.forEach((p) => p.classList.add('ukm-pin'));
+    routes.forEach((r) => r.classList.add('ukm-route'));
+
+    // a little plane flies along a route from London
+    const flyTo = (route) => {
+      if (reduceMotion || !route || !route.getTotalLength) return;
+      const g = document.createElementNS(svgNS, 'g');
+      const use = document.createElementNS(svgNS, 'use');
+      g.setAttribute('class', 'ukm-plane');
+      use.setAttribute('href', '#i-plane');
+      ['width', 'height'].forEach((k) => use.setAttribute(k, '22'));
+      ['x', 'y'].forEach((k) => use.setAttribute(k, '-11'));
+      g.append(use);
+      ukMap.append(g);
+      const len = route.getTotalLength();
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / 950);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const at = Math.max(1, e * len);
+        const p = route.getPointAtLength(at);
+        const q = route.getPointAtLength(at - 1);
+        const angle = Math.atan2(p.y - q.y, p.x - q.x) * 180 / Math.PI;
+        g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+        if (k < 1) requestAnimationFrame(step);
+        else setTimeout(() => g.remove(), 250);
+      };
+      requestAnimationFrame(step);
+    };
+
+    let current = -1;
+    const light = (i, fly) => {
+      rows.forEach((r, j) => r.classList.toggle('is-on', j === i));
+      pins.forEach((p, j) => p.classList.toggle('is-on', j === i || (i > 0 && j === 0)));
+      routes.forEach((r, j) => {
+        const on = j === i - 1;
+        if (on && !r.classList.contains('is-on')) r.setAttribute('pathLength', '100');
+        if (!on) r.removeAttribute('pathLength');
+        r.classList.toggle('is-on', on);
+      });
+      if (fly !== false && i > 0 && i !== current) flyTo(routes[i - 1]);
+      current = i;
+    };
+    const unlight = () => light(-1, false);
+    rows.forEach((row, i) => {
+      row.tabIndex = 0;
+      row.addEventListener('pointerenter', () => light(i));
+      row.addEventListener('focus', () => light(i));
+      row.addEventListener('click', () => light(i));
+    });
+    board.addEventListener('pointerleave', unlight);
+    board.addEventListener('focusout', (e) => { if (!board.contains(e.relatedTarget)) unlight(); });
+    pins.forEach((p, i) => {
+      p.style.cursor = 'pointer';
+      p.addEventListener('pointerenter', () => light(i));
+      p.addEventListener('click', () => light(i));
+    });
+    ukMap.addEventListener('pointerleave', unlight);
+
+    // split-flap: the chapter names shuffle into place, and as each row lands a plane flies to that chapter
+    const CHARS = 'ABCDEFGHIJKLMNOPRSTUVWY';
+    const splitRow = (el) => {
+      const text = el.textContent;
+      const sr = Object.assign(document.createElement('span'), { className: 'visually-hidden', textContent: text });
+      const shown = document.createElement('span');
+      shown.setAttribute('aria-hidden', 'true');
+      const letters = [];
+      text.split(' ').forEach((word, wi) => {
+        if (wi) shown.append(' ');
+        const w = Object.assign(document.createElement('span'), { className: 'fw' });
+        [...word].forEach((ch) => {
+          const l = Object.assign(document.createElement('span'), { className: 'fl', textContent: ch });
+          l.dataset.ch = ch;
+          w.append(l);
+          letters.push(l);
+        });
+        shown.append(w);
+      });
+      el.replaceChildren(sr, shown);
+      return letters;
+    };
+    const runBoard = () => {
+      const perRow = rows.map((r) => splitRow($('.flap-text', r)));
+      const all = perRow.flat();
+      const widths = all.map((l) => l.getBoundingClientRect().width); // read all first…
+      all.forEach((l, k) => { l.style.width = widths[k] + 'px'; });   // …then write, so the row never jiggles
+      const jobs = [];
+      perRow.forEach((letters, ri) => letters.forEach((l, li) => {
+        const start = ri * 230 + li * 26;
+        jobs.push({ l, start, end: start + 420, shuffle: /[A-Z]/i.test(l.dataset.ch) });
+      }));
+      const rowEnds = perRow.map((letters, ri) => ri * 230 + (letters.length - 1) * 26 + 420);
+      const landed = new Set();
+      const t0 = performance.now();
+      let lastSwap = 0;
+      const step = (now) => {
+        const t = now - t0;
+        const swap = now - lastSwap > 60;
+        if (swap) lastSwap = now;
+        let busy = false;
+        jobs.forEach((job) => {
+          if (job.done) return;
+          if (t >= job.end) {
+            job.l.textContent = job.l.dataset.ch;
+            job.done = true;
+            job.l.animate([{ transform: 'perspective(160px) rotateX(-80deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+            return;
+          }
+          busy = true;
+          if (job.shuffle && t >= job.start && swap) job.l.textContent = CHARS[(Math.random() * CHARS.length) | 0];
+        });
+        rowEnds.forEach((end, ri) => { if (t >= end && !landed.has(ri)) { landed.add(ri); light(ri); } });
+        if (busy) { requestAnimationFrame(step); return; }
+        all.forEach((l) => { l.style.width = ''; }); // back to natural widths, so resizing the window later is safe
+        setTimeout(() => { if (!board.matches(':hover') && !board.contains(document.activeElement)) unlight(); }, 1100);
+      };
+      requestAnimationFrame(step);
+    };
+    if (!reduceMotion && hasIO) {
+      const boardIO = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { boardIO.disconnect(); runBoard(); }
+      }, { threshold: 0.4 });
+      boardIO.observe(board);
+    }
+  }
+
+  /* ---------- Festival: day turns to night as the Pasar Malam opens (programme, 18:00) ---------- */
+  const fest = $('.festival');
+  const prog = $('#programme');
+  if (fest && prog && hasIO) {
+    // string lights over the programme and a moon: absolutely positioned, so nothing on the page moves
+    const lights = document.createElement('div');
+    lights.className = 'lights';
+    lights.setAttribute('aria-hidden', 'true');
+    const wire = document.createElementNS(svgNS, 'svg');
+    wire.setAttribute('class', 'lights-wire');
+    wire.setAttribute('viewBox', '0 0 100 20');
+    wire.setAttribute('preserveAspectRatio', 'none');
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', 'M0 1Q25 19 50 1Q75 19 100 1');
+    wire.append(path);
+    lights.append(wire);
+    const count = window.innerWidth < 640 ? 12 : 20;
+    for (let i = 0; i < count; i++) {
+      const x = (i + 0.5) / count;
+      const u = (x * 2) % 1;                    // position within one of the two sags
+      const y = 1 + 9 * (1 - Math.pow(2 * u - 1, 2)); // the same curve as the wire
+      const b = document.createElement('span');
+      b.className = 'bulb b' + (i % 4);
+      b.style.left = (x * 100).toFixed(2) + '%';
+      b.style.top = (y / 20 * 100).toFixed(2) + '%';
+      b.style.setProperty('--tw', ((i * 0.43) % 1.8).toFixed(2) + 's');
+      lights.append(b);
+    }
+    const moon = document.createElement('div');
+    moon.className = 'fest-moon';
+    moon.setAttribute('aria-hidden', 'true');
+    prog.append(lights, moon);
+    new IntersectionObserver(([e]) => {
+      fest.classList.toggle('is-night', e.isIntersecting || e.boundingClientRect.top < 0);
+    }, { rootMargin: '0px 0px -45% 0px' }).observe(prog);
+  }
+
+  /* ---------- Hero: kites rest when off screen; postcards tilt toward the pointer ---------- */
+  const kites = $('.kites');
+  const hero = $('.hero');
+  if (kites && hero && hasIO) {
+    new IntersectionObserver(([e]) => kites.classList.toggle('is-paused', !e.isIntersecting)).observe(hero);
+  }
+  const heroArt = $('.hero-art');
+  if (hero && heroArt && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let tilt = false;
+    let px = 0;
+    let py = 0;
+    hero.addEventListener('pointermove', (e) => {
+      px = e.clientX / window.innerWidth - 0.5;
+      py = e.clientY / window.innerHeight - 0.5;
+      if (tilt) return;
+      tilt = true;
+      requestAnimationFrame(() => {
+        heroArt.style.transform = `perspective(1100px) rotateY(${(px * 9).toFixed(2)}deg) rotateX(${(-py * 7).toFixed(2)}deg)`;
+        tilt = false;
+      });
+    });
+    hero.addEventListener('pointerleave', () => { heroArt.style.transform = ''; });
+  }
+
+  /* ---------- Member postcards: a postmark thumps on as each one arrives ---------- */
+  const postcards = $$('.postcard');
+  if (reduceMotion || !hasIO) postcards.forEach((c) => c.classList.add('is-posted'));
+  else {
+    const postIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-posted'); postIO.unobserve(e.target); }
+    }), { threshold: 0.55 });
+    postcards.forEach((c) => postIO.observe(c));
+  }
+
+  /* ---------- Festival map: the key and the numbered pins light each other ---------- */
+  const vmap = $('.venue-map');
+  const keyItems = $$('.map-key li');
+  if (vmap && keyItems.length) {
+    const label = (el) => (el ? el.textContent.trim() : '');
+    const vpins = [...vmap.children].filter((n) => n.tagName.toLowerCase() === 'g' && !n.hasAttribute('transform') && n.querySelector('circle') && n.querySelector('text'));
+    vpins.forEach((g) => g.classList.add('vm-pin'));
+    const ring = document.createElementNS(svgNS, 'circle');
+    ring.setAttribute('class', 'vm-ring');
+    ring.setAttribute('r', '21');
+    const pinFor = (li) => vpins.find((g) => label(g.querySelector('text')) === label($('.mk', li)));
+    const show = (li) => {
+      keyItems.forEach((k) => k.classList.toggle('is-on', k === li));
+      vpins.forEach((g) => g.classList.remove('is-on'));
+      const g = li && pinFor(li);
+      if (!g) { ring.remove(); return; }
+      const c = g.querySelector('circle');
+      g.classList.add('is-on');
+      ring.setAttribute('cx', c.getAttribute('cx'));
+      ring.setAttribute('cy', c.getAttribute('cy'));
+      vmap.insertBefore(ring, g);
+    };
+    keyItems.forEach((li) => {
+      li.tabIndex = 0;
+      li.addEventListener('pointerenter', () => show(li));
+      li.addEventListener('focus', () => show(li));
+      li.addEventListener('click', () => show(li));
+    });
+    $('.map-key').addEventListener('pointerleave', () => show(null));
+    $('.map-key').addEventListener('focusout', (e) => { if (!$('.map-key').contains(e.relatedTarget)) show(null); });
+    vpins.forEach((g) => {
+      const li = keyItems.find((k) => label($('.mk', k)) === label(g.querySelector('text')));
+      g.addEventListener('pointerenter', () => show(li));
+      g.addEventListener('click', () => show(li));
+    });
+    vmap.addEventListener('pointerleave', () => show(null));
   }
 
   /* Open the right form if someone lands on a deep link like /#apply-stall */
