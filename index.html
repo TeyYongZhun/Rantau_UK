@@ -840,6 +840,41 @@
   </div>
 </template>
 
+<template id="tpl-ticket-success">
+  <div class="success success-ticket" role="status">
+    <h2 id="modal-title" class="modal-title">You're going!</h2>
+    <p class="success-sub">Your Festival Rantau tickets are reserved.</p>
+    <div class="eticket">
+      <div class="et-head">
+        <svg aria-hidden="true"><use href="#i-tent"/></svg>
+        <span class="et-event">Festival Rantau 2027</span>
+        <span class="et-edition">27th edition</span>
+      </div>
+      <div class="et-body">
+        <div class="et-main">
+          <p class="et-label">Name</p>
+          <p class="et-name" data-et-name></p>
+          <p class="et-label">Tickets</p>
+          <ul class="et-lines" data-et-lines></ul>
+          <ul class="et-facts">
+            <li><svg aria-hidden="true"><use href="#i-cal"/></svg>Sat 12 – Sun 13 June 2027</li>
+            <li><svg aria-hidden="true"><use href="#i-clock"/></svg>11:00–21:00 both days (UK time)</li>
+            <li><svg aria-hidden="true"><use href="#i-pin"/></svg>Riverside Fields, London (fictional venue)</li>
+          </ul>
+        </div>
+        <div class="et-stub">
+          <p class="et-label">Total</p>
+          <p class="et-total" data-et-total></p>
+          <p class="et-count" data-et-count></p>
+          <span class="et-stamp" aria-hidden="true">Reserved</span>
+        </div>
+      </div>
+    </div>
+    <p class="demo-note">Demo only: these are not real tickets, and nothing you typed was sent or stored.</p>
+    <button class="btn btn-navy" type="button" data-close>Close</button>
+  </div>
+</template>
+
 
 </body>
 </html>

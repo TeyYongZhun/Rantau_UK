@@ -288,6 +288,7 @@
     const data = new FormData(form);
     const vars = {};
     data.forEach((v, k) => { vars[k] = String(v).trim(); });
+    const fullName = vars.name;
     if (vars.name) vars.name = vars.name.split(/\s+/)[0];
 
     if (type === 'tickets') {
@@ -300,14 +301,46 @@
         $('.stepper button[data-step="1"]', form).focus();
         return;
       }
-      vars.summary = picked.map((r) => `${r.n} × ${r.label}`).join(', ');
-      vars.total = money(picked.reduce((t, r) => t + r.n * r.price, 0));
+      form.reset(); // nothing is kept
+      showTicket(fullName || 'Friend', picked);
+      return;
     }
 
     const message = form.dataset.success.replace(/\{(\w+)\}/g, (_, k) => vars[k] || 'friend');
     form.reset(); // nothing is kept
     body.replaceChildren($('#tpl-success').content.cloneNode(true));
+    const look = SUCCESS[type] || {};
+    if (look.icon) $('.success-mark use', body).setAttribute('href', '#' + look.icon);
+    if (look.title) $('.success .modal-title', body).textContent = look.title;
     $('.success-msg', body).textContent = message;
+    $('.success [data-close]', body).focus();
+  }
+
+  /* Each form gets its own icon and heading on the confirmation screen */
+  const SUCCESS = {
+    join: { icon: 'i-people', title: 'Welcome aboard!' },
+    volunteer: { icon: 'i-support', title: "You're on the crew!" },
+    stall: { icon: 'i-tent', title: 'Application sent' },
+    affiliate: { icon: 'i-connect', title: 'Request sent' },
+    partner: { icon: 'i-hall', title: 'Enquiry sent' },
+  };
+
+  /* Tickets: show a festival e-ticket with every line, the total and the event details */
+  function showTicket(name, picked) {
+    body.replaceChildren($('#tpl-ticket-success').content.cloneNode(true));
+    $('[data-et-name]', body).textContent = name;
+    const list = $('[data-et-lines]', body);
+    picked.forEach((r) => {
+      const li = document.createElement('li');
+      const qty = Object.assign(document.createElement('span'), { className: 'et-qty', textContent: r.n + '×' });
+      const label = Object.assign(document.createElement('span'), { className: 'et-type', textContent: r.label });
+      const amount = Object.assign(document.createElement('span'), { className: 'et-amt', textContent: r.price ? money(r.n * r.price) : 'Free' });
+      li.append(qty, label, amount);
+      list.append(li);
+    });
+    const people = picked.reduce((t, r) => t + r.n, 0);
+    $('[data-et-total]', body).textContent = money(picked.reduce((t, r) => t + r.n * r.price, 0));
+    $('[data-et-count]', body).textContent = people + (people === 1 ? ' ticket' : ' tickets');
     $('.success [data-close]', body).focus();
   }
 
