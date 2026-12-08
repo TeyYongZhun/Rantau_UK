@@ -307,23 +307,80 @@
     }
 
     const message = form.dataset.success.replace(/\{(\w+)\}/g, (_, k) => vars[k] || 'friend');
+    // what the visitor picked, as they saw it (radio and select labels, not their codes)
+    const shown = {};
+    [...form.elements].forEach((el) => {
+      if (!el.name) return;
+      if (el.type === 'radio') { if (el.checked) shown[el.name] = el.parentElement.textContent.trim(); }
+      else if (el.tagName === 'SELECT') shown[el.name] = (el.options[el.selectedIndex] || {}).text || '';
+      else if (el.type !== 'checkbox') shown[el.name] = el.value.trim();
+    });
     form.reset(); // nothing is kept
     body.replaceChildren($('#tpl-success').content.cloneNode(true));
-    const look = SUCCESS[type] || {};
-    if (look.icon) $('.success-mark use', body).setAttribute('href', '#' + look.icon);
-    if (look.title) $('.success .modal-title', body).textContent = look.title;
+    const look = SUCCESS[type];
+    if (look) {
+      $('.success', body).classList.add('has-card');
+      $('.success .modal-title', body).textContent = look.title;
+      $('.success .modal-title', body).after(buildCard(type, look, shown));
+    }
     $('.success-msg', body).textContent = message;
-    $('.success [data-close]', body).focus();
+    $('.success [data-close]', body).focus({ preventScroll: true });
+    modal.scrollTop = 0; // show the card from the top, even on short screens
   }
 
-  /* Each form gets its own icon and heading on the confirmation screen */
+  /* Each form ends on its own keepsake card, filled in with what the visitor entered */
   const SUCCESS = {
-    join: { icon: 'i-people', title: 'Welcome aboard!' },
-    volunteer: { icon: 'i-support', title: "You're on the crew!" },
-    stall: { icon: 'i-tent', title: 'Application sent' },
-    affiliate: { icon: 'i-connect', title: 'Request sent' },
-    partner: { icon: 'i-hall', title: 'Enquiry sent' },
+    join: { icon: 'i-people', title: 'Welcome aboard!', card: 'Membership card', nameLabel: 'Member', nameField: 'name', stamp: 'Welcome',
+      fields: [['Chapter', 'chapter'], ['Joining as', 'as'], ['Member since', () => String(new Date().getFullYear())]] },
+    volunteer: { icon: 'i-support', title: "You're on the crew!", card: 'Volunteer pass', nameLabel: 'Volunteer', nameField: 'name', stamp: 'Crew',
+      fields: [['Role', 'help'], ['Chapter', 'chapter'], ['Festival dates', (s) => (s.help === 'Festival crew' ? 'Sat 12 – Sun 13 June 2027' : ''), true]] },
+    stall: { icon: 'i-tent', title: 'Application sent', card: 'Stall application', nameLabel: 'Stall', nameField: 'stall', stamp: 'Received',
+      fields: [['Stall holder', 'name'], ['Type', 'type'], ['State', 'state'], ['Selling', 'desc', true]] },
+    affiliate: { icon: 'i-connect', title: 'Request sent', card: 'Affiliation request', nameLabel: 'Association', nameField: 'assoc', stamp: 'Received',
+      fields: [['Group', 'type'], ['Town or city', 'city']] },
+    partner: { icon: 'i-hall', title: 'Enquiry sent', card: 'Partnership enquiry', nameLabel: 'Organisation', nameField: 'org', stamp: 'Sent',
+      fields: [['Contact', 'name'], ['Interested in', 'interest', true]] },
   };
+
+  function buildCard(type, look, shown) {
+    const el = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    };
+    const icon = (id, cls) => {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('aria-hidden', 'true');
+      if (cls) s.setAttribute('class', cls);
+      const u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      u.setAttribute('href', '#' + id);
+      s.append(u);
+      return s;
+    };
+    const card = el('div', 'kp kp-' + type);
+    if (type === 'stall') { const a = el('span', 'awning'); a.setAttribute('aria-hidden', 'true'); card.append(a); }
+    const head = el('div', 'kp-head');
+    const words = el('span', 'kp-words');
+    words.append(el('span', 'kp-kicker', 'Rantau UK'), el('span', 'kp-title', look.card));
+    head.append(icon(look.icon), words);
+    const inner = el('div', 'kp-body');
+    if (type === 'join') inner.append(icon('i-hibiscus', 'kp-mark'));
+    inner.append(el('p', 'kp-label', look.nameLabel), el('p', 'kp-name', shown[look.nameField] || 'Friend'));
+    const list = el('dl', 'kp-fields');
+    look.fields.forEach(([label, key, wide]) => {
+      const value = typeof key === 'function' ? key(shown) : shown[key];
+      if (!value) return;
+      const row = el('div', wide ? 'wide' : '');
+      row.append(el('dt', '', label), el('dd', '', value));
+      list.append(row);
+    });
+    const stamp = el('span', 'kp-stamp', look.stamp);
+    stamp.setAttribute('aria-hidden', 'true');
+    inner.append(list, stamp);
+    card.append(head, inner);
+    return card;
+  }
 
   /* Tickets: show a festival e-ticket with every line, the total and the event details */
   function showTicket(name, picked) {
@@ -341,7 +398,8 @@
     const people = picked.reduce((t, r) => t + r.n, 0);
     $('[data-et-total]', body).textContent = money(picked.reduce((t, r) => t + r.n * r.price, 0));
     $('[data-et-count]', body).textContent = people + (people === 1 ? ' ticket' : ' tickets');
-    $('.success [data-close]', body).focus();
+    $('.success [data-close]', body).focus({ preventScroll: true });
+    modal.scrollTop = 0; // show the card from the top, even on short screens
   }
 
   /* Open the right form if someone lands on a deep link like /#apply-stall */
