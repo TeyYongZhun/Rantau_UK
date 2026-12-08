@@ -618,7 +618,7 @@
       let lastSwap = 0;
       const step = (now) => {
         const t = now - t0;
-        const swap = now - lastSwap > 60;
+        const swap = now - lastSwap > 85;
         if (swap) lastSwap = now;
         let busy = false;
         jobs.forEach((job) => {
@@ -754,6 +754,125 @@
       g.addEventListener('click', () => show(li));
     });
     vmap.addEventListener('pointerleave', () => show(null));
+  }
+
+  /* A word shuffles through letters and lands on its final text, like a split-flap board */
+  const flapTo = (el, text) => {
+    if (reduceMotion) { el.textContent = text; return; }
+    const letters = 'ABCDEFGHIJKLMNOPRSTUVWY';
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 750);
+      const settled = Math.floor(k * text.length);
+      el.textContent = text.slice(0, settled) + [...text.slice(settled)].map((c) => (c === ' ' ? ' ' : letters[(Math.random() * letters.length) | 0])).join('');
+      if (k < 1) setTimeout(() => requestAnimationFrame(step), 55);
+      else el.textContent = text;
+    };
+    requestAnimationFrame(step);
+  };
+
+  /* ---------- Committee: each boarding pass flies its route, is scanned, then stamped BOARDED ---------- */
+  const passList = $$('.pass');
+  if (passList.length) {
+    const ready = (pass) => {
+      const svg = $('.route2-plane', pass);
+      if (svg) svg.style.setProperty('--half', Math.max(0, (svg.getBoundingClientRect().width - 22) / 2).toFixed(1) + 'px');
+      pass.classList.add('is-ready');
+    };
+    if (reduceMotion || !hasIO) passList.forEach((p) => { ready(p); p.classList.add('is-boarded'); });
+    else {
+      const boardIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        boardIO.unobserve(e.target);
+        ready(e.target);
+        requestAnimationFrame(() => requestAnimationFrame(() => e.target.classList.add('is-boarded')));
+      }), { threshold: 0.35 });
+      passList.forEach((p) => boardIO.observe(p));
+    }
+    window.addEventListener('resize', () => passList.filter((p) => p.classList.contains('is-ready')).forEach(ready), { passive: true });
+  }
+
+  /* ---------- Hero clocks: the time in London now, and back home in Kuala Lumpur ---------- */
+  const clockList = $$('.clock');
+  if (clockList.length && window.Intl && Intl.DateTimeFormat.prototype.formatToParts) {
+    const formats = clockList.map((c) => new Intl.DateTimeFormat('en-GB', { timeZone: c.dataset.tz, hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }));
+    const tickClocks = () => {
+      const now = new Date();
+      clockList.forEach((c, k) => {
+        const t = {};
+        formats[k].formatToParts(now).forEach((p) => { if (p.type !== 'literal') t[p.type] = Number(p.value); });
+        const h = t.hour % 24;
+        $('.ch', c).style.setProperty('--a', ((h % 12) * 30 + t.minute * 0.5).toFixed(1) + 'deg');
+        $('.cm', c).style.setProperty('--a', (t.minute * 6 + t.second * 0.1).toFixed(1) + 'deg');
+        $('.cs', c).style.setProperty('--a', (t.second * 6) + 'deg');
+        const night = h < 6 || h >= 19;
+        c.classList.toggle('is-night', night);
+        const label = String(h).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0');
+        const out = $('[data-clock-time]', c);
+        if (out.dataset.shown !== label + night) {
+          out.dataset.shown = label + night;
+          out.textContent = label;
+          out.append(Object.assign(document.createElement('small'), { textContent: night ? 'night' : 'day' }));
+        }
+      });
+    };
+    tickClocks();
+    setInterval(tickClocks, 1000);
+  }
+
+  /* ---------- Footer: the plane lands in London, the board flips to LANDED, the tagline writes itself ---------- */
+  const footerEl = $('.site-footer');
+  const runway = $('.runway');
+  if (footerEl && runway) {
+    const jet = $('.runway-plane', runway);
+    const status = $('.arr-status');
+    const tagline = $('.footer-tag', footerEl);
+    const landed = () => {
+      footerEl.classList.add('is-landed');
+      status.classList.add('is-landed');
+      flapTo(status, status.dataset.final);
+    };
+    if (reduceMotion || !hasIO) landed();
+    else {
+      jet.classList.add('will-land');
+      if (tagline) tagline.classList.add('will-write');
+      const landIO = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        landIO.disconnect();
+        const W = runway.clientWidth;
+        const rest = W - 72; // where the plane stops (its CSS position)
+        const flight = jet.animate([
+          { transform: `translate(${-(rest + 60)}px, -60px) rotate(16deg)`, opacity: 0, offset: 0 },
+          { opacity: 1, offset: 0.12 },
+          { transform: `translate(${-(rest - W * 0.3)}px, 0) rotate(6deg)`, opacity: 1, offset: 0.55, easing: 'ease-out' },
+          { transform: `translate(${-(rest - W * 0.4)}px, 0) rotate(0deg)`, opacity: 1, offset: 0.66, easing: 'cubic-bezier(.2,.7,.3,1)' },
+          { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 1 }
+        ], { duration: 2900, fill: 'forwards' });
+        flight.onfinish = landed;
+      }, { threshold: 0.6 });
+      landIO.observe(runway);
+    }
+  }
+
+  /* ---------- Vision and mission: highlighter on the vision, wet ink on the mission ---------- */
+  const vmBlock = $('.vm');
+  if (vmBlock) {
+    const mission = $('.vm-mission', vmBlock);
+    if (reduceMotion || !hasIO || !mission) vmBlock.classList.add('is-inked');
+    else {
+      const words = mission.textContent.trim().split(/\s+/);
+      mission.textContent = '';
+      words.forEach((w, k) => {
+        if (k) mission.append(' ');
+        const ink = Object.assign(document.createElement('span'), { className: 'ink', textContent: w });
+        ink.style.setProperty('--i', k);
+        mission.append(ink);
+      });
+      const inkIO = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { vmBlock.classList.add('is-inked'); inkIO.disconnect(); }
+      }, { rootMargin: '0px 0px -25% 0px' });
+      inkIO.observe(vmBlock);
+    }
   }
 
   /* Open the right form if someone lands on a deep link like /#apply-stall */

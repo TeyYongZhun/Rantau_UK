@@ -151,15 +151,21 @@
         <a class="btn btn-red" href="#festival">Get Festival Rantau tickets</a>
         <a class="btn btn-outline" href="#join">Join Rantau UK — it's free</a>
       </div>
-      <a class="next-stop" href="#festival">
-        <span class="ns-label"><svg aria-hidden="true"><use href="#i-plane"/></svg>Next stop: Festival Rantau 2027<span class="visually-hidden">, countdown to gates opening</span></span>
-        <span class="flip" data-countdown aria-hidden="true">
-          <span><b data-cd="d">--</b><i>days</i></span>
-          <span><b data-cd="h">--</b><i>hours</i></span>
-          <span><b data-cd="m">--</b><i>mins</i></span>
-          <span><b data-cd="s">--</b><i>secs</i></span>
-        </span>
-      </a>
+      <div class="hero-meta">
+        <a class="next-stop" href="#festival">
+          <span class="ns-label"><svg aria-hidden="true"><use href="#i-plane"/></svg>Next stop: Festival Rantau 2027<span class="visually-hidden">, countdown to gates opening</span></span>
+          <span class="flip" data-countdown aria-hidden="true">
+            <span><b data-cd="d">--</b><i>days</i></span>
+            <span><b data-cd="h">--</b><i>hours</i></span>
+            <span><b data-cd="m">--</b><i>mins</i></span>
+            <span><b data-cd="s">--</b><i>secs</i></span>
+          </span>
+        </a>
+        <div class="clocks" role="group" aria-label="Time now in London and back home in Kuala Lumpur">
+          <div class="clock" data-tz="Europe/London"><span class="clock-face" aria-hidden="true"><i class="ch"></i><i class="cm"></i><i class="cs"></i></span><span class="clock-txt"><b>London</b><span class="clock-time" data-clock-time>--:--</span></span></div>
+          <div class="clock" data-tz="Asia/Kuala_Lumpur"><span class="clock-face" aria-hidden="true"><i class="ch"></i><i class="cm"></i><i class="cs"></i></span><span class="clock-txt"><b>Kuala Lumpur</b><span class="clock-time" data-clock-time>--:--</span></span></div>
+        </div>
+      </div>
     </div>
 
     <div class="hero-art" aria-hidden="true">
@@ -315,7 +321,7 @@
     <div class="vm">
       <div class="vm-item">
         <h3 class="vm-label">Our vision</h3>
-        <p class="vm-vision">A Britain where every Malaysian feels at home, and every home has a little Malaysia in it.</p>
+        <p class="vm-vision">A Britain where every Malaysian <span class="hl">feels at home</span>, and every home has <span class="hl">a little Malaysia</span> in it.</p>
       </div>
       <div class="vm-item">
         <h3 class="vm-label">Our mission</h3>
@@ -368,6 +374,7 @@
         <div class="pass-stub">
           <span class="avatar2" aria-hidden="true"><svg viewBox="0 0 64 64" style="--skin:#C98E62;--shirt:#1E2A6E;--hair:#1B1410"><use href="#av-base" width="64" height="64"/><path d="M25 45.5l7 8 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path class="av-hair" d="M20.5 26c-.5-9 4.5-14.5 11.5-14.5S44 17 43.5 26c-1.5-4.5-5-7-11.5-7S22 21.5 20.5 26z"/><g fill="none" stroke="#0B1033" stroke-width="1.4"><circle cx="27.3" cy="29" r="3.9"/><circle cx="36.7" cy="29" r="3.9"/><path d="M31.2 29h1.6"/></g></svg></span>
           <blockquote class="hand-quote"><p>Every one of us was new here once.</p></blockquote>
+          <span class="barcode" aria-hidden="true"></span><span class="boarded" aria-hidden="true">Boarded</span>
         </div>
       </li>
       <li class="pass" style="--tone:#B4182D">
@@ -388,6 +395,7 @@
         <div class="pass-stub">
           <span class="avatar2" aria-hidden="true"><svg viewBox="0 0 64 64" style="--skin:#F0C8A4;--shirt:#F5C400;--hair:#2A1B14"><path class="av-hair" d="M18 42V27a14 14 0 0 1 28 0v15z"/><use href="#av-base" width="64" height="64"/><path class="av-hair" d="M20.5 27c.5-8 5-12.5 11.5-12.5S43 19 43.5 27c-6-1-10-3.5-11.5-7-1.5 3.5-5.5 6-11.5 7z"/></svg></span>
           <blockquote class="hand-quote"><p>Our kids should grow up knowing where their <span lang="ms">kuih</span> comes from.</p></blockquote>
+          <span class="barcode" aria-hidden="true"></span><span class="boarded" aria-hidden="true">Boarded</span>
         </div>
       </li>
       <li class="pass" style="--tone:#2A3A8C">
@@ -408,6 +416,7 @@
         <div class="pass-stub">
           <span class="avatar2" aria-hidden="true"><svg viewBox="0 0 64 64" style="--skin:#A8694A;--shirt:#B4182D;--hair:#120C0A"><path class="av-hair" d="M17 54V28a15 15 0 0 1 30 0v26z"/><use href="#av-base" width="64" height="64"/><path class="av-hair" d="M20.5 28c0-9 5-15 11.5-15s11.5 6 11.5 15c-3-6-8-9-14-9-3 0-6 2-9 9z"/><g fill="#F5C400"><circle cx="20.6" cy="34" r="1.5"/><circle cx="43.4" cy="34" r="1.5"/></g></svg></span>
           <blockquote class="hand-quote"><p>A network is only as strong as its group chat.</p></blockquote>
+          <span class="barcode" aria-hidden="true"></span><span class="boarded" aria-hidden="true">Boarded</span>
         </div>
       </li>
       <li class="pass" style="--tone:#1F7A5A">
@@ -428,6 +437,7 @@
         <div class="pass-stub">
           <span class="avatar2" aria-hidden="true"><svg viewBox="0 0 64 64" style="--skin:#B97A52;--shirt:#F5F6FA;--hair:#17110D"><use href="#av-base" width="64" height="64"/><path class="av-hair" d="M20.8 29c.5 9.5 5 15.5 11.2 15.5S42.7 38.5 43.2 29c-1.5 4-3.5 6.5-5.5 7.5-1.5-1.5-3.5-2-5.7-2s-4.2.5-5.7 2c-2-1-4-3.5-5.5-7.5z"/><path d="M29 37.4q3 1.8 6 0" fill="none" stroke="#F3E2D3" stroke-width="1.5" stroke-linecap="round"/><path class="av-hair" d="M20.5 26c-.5-9 4.5-14.5 11.5-14.5S44 17 43.5 26c-1.5-4.5-5-7-11.5-7S22 21.5 20.5 26z"/></svg></span>
           <blockquote class="hand-quote"><p>Every pound we raise goes back to the community.</p></blockquote>
+          <span class="barcode" aria-hidden="true"></span><span class="boarded" aria-hidden="true">Boarded</span>
         </div>
       </li>
       <li class="pass pass-more" style="--tone:#B4182D">
@@ -448,6 +458,7 @@
         <div class="pass-stub">
           <span class="avatar2" aria-hidden="true"><svg viewBox="0 0 64 64" style="--skin:#D9A27A;--shirt:#2A3A8C;--hair:#2A3A8C"><path fill="#2A3A8C" d="M9 66c0-12 6-20 10.5-26-1-3-1.5-6-1.5-9 0-11 6-18.5 14-18.5S46 20 46 31c0 3-.5 6-1.5 9C49 46 55 54 55 66z"/><ellipse fill="#D3E0F3" cx="32" cy="29.5" rx="11.4" ry="13.2"/><ellipse class="av-skin" cx="32" cy="30" rx="9.8" ry="11.6"/><g fill="#0B1033"><circle cx="28" cy="30.5" r="1.5"/><circle cx="36" cy="30.5" r="1.5"/></g><path d="M28.8 36q3.2 2.6 6.4 0" fill="none" stroke="#0B1033" stroke-width="1.6" stroke-linecap="round"/></svg></span>
           <blockquote class="hand-quote"><p>Your first winter is easier with a friend.</p></blockquote>
+          <span class="barcode" aria-hidden="true"></span><span class="boarded" aria-hidden="true">Boarded</span>
         </div>
       </li>
       <li class="pass pass-more" style="--tone:#0B1033">
@@ -468,6 +479,7 @@
         <div class="pass-stub">
           <span class="avatar2" aria-hidden="true"><svg viewBox="0 0 64 64" style="--skin:#EBC09A;--shirt:#2BA39B;--hair:#1A1A1A"><use href="#av-base" width="64" height="64"/><path d="M27 45l5 6 5-6" fill="none" stroke="#1E7F78" stroke-width="2.2" stroke-linejoin="round"/><path class="av-hair" d="M20.5 27c-1-10 5-15.5 12-15.5 6 0 11 4 11 12 0 1.5-.2 2.5-.5 3.5-2-4-5-6.5-9-7.5-4 3-8 4.5-13.5 7.5z"/></svg></span>
           <blockquote class="hand-quote"><p>Nobody should have to call home at 3am because they had no one here.</p></blockquote>
+          <span class="barcode" aria-hidden="true"></span><span class="boarded" aria-hidden="true">Boarded</span>
         </div>
       </li>
       <li class="pass pass-more" style="--tone:#1F7A5A">
@@ -488,6 +500,7 @@
         <div class="pass-stub">
           <span class="avatar2" aria-hidden="true"><svg viewBox="0 0 64 64" style="--skin:#8E5638;--shirt:#0B1033;--hair:#0E0A08"><use href="#av-base" width="64" height="64"/><g class="av-hair"><circle cx="21.5" cy="24" r="4.6"/><circle cx="25" cy="18" r="5"/><circle cx="31.5" cy="15.5" r="5.2"/><circle cx="38" cy="17.5" r="5"/><circle cx="42.5" cy="23.5" r="4.6"/></g><path class="av-hair" d="M27.5 33.6c1.8-1.2 3.5-1 4.5 0 1-1 2.7-1.2 4.5 0-1.5 1.6-3 1.6-4.5.8-1.5.8-3 .8-4.5-.8z"/></svg></span>
           <blockquote class="hand-quote"><p>If you can smell the satay from the station, we've done our job.</p></blockquote>
+          <span class="barcode" aria-hidden="true"></span><span class="boarded" aria-hidden="true">Boarded</span>
         </div>
       </li>
       <li class="pass pass-more" style="--tone:#2A3A8C">
@@ -508,6 +521,7 @@
         <div class="pass-stub">
           <span class="avatar2" aria-hidden="true"><svg viewBox="0 0 64 64" style="--skin:#D9A27A;--shirt:#FFFFFF;--hair:#1E1410"><path class="av-hair" d="M18 50V29a14 14 0 0 1 28 0v21z"/><use href="#av-base" width="64" height="64"/><path class="av-hair" d="M20.5 30c0-11 5-17 11.5-17S43.5 19 43.5 30c-1-6-4-10-8-12-1 2-2.2 3-3.5 3s-2.5-1-3.5-3c-4 2-7 6-8 12z"/><g fill="#B4182D"><circle cx="20.6" cy="34" r="1.6"/><circle cx="43.4" cy="34" r="1.6"/></g></svg></span>
           <blockquote class="hand-quote"><p>Malaysia doesn't stop at the South China Sea.</p></blockquote>
+          <span class="barcode" aria-hidden="true"></span><span class="boarded" aria-hidden="true">Boarded</span>
         </div>
       </li>
     </ul>
@@ -733,6 +747,14 @@
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
+    <!-- the journey ends here: the plane lands in London (decoration) -->
+    <div class="arrivals" aria-hidden="true">
+      <div class="arr-board">
+        <span class="arr-head"><svg><use href="#i-plane"/></svg>Arrivals</span>
+        <span class="arr-row"><span class="arr-cell arr-from">KUL</span><span class="arr-cell arr-to">LONDON</span><span class="arr-cell arr-status" data-final="LANDED">EN ROUTE</span></span>
+      </div>
+      <div class="runway"><span class="runway-lights"></span><svg class="runway-plane"><use href="#i-plane"/></svg></div>
+    </div>
     <a class="brand" href="#top">
       <svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>
       <span class="brand-word">Rantau <span class="brand-uk">UK</span></span>
