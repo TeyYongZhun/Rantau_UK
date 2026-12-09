@@ -61,11 +61,16 @@
 
   /* ---------- Scroll-linked: header shadow, back-to-top, timeline thread ---------- */
   let ticking = false;
+  let lastY = window.scrollY;
+  const roomy = window.matchMedia('(min-width: 1280px)'); // wide screens have a margin for the button; smaller ones tuck it away while you read down
 
   const onScroll = () => {
     const y = window.scrollY;
     header.classList.toggle('is-scrolled', y > 8);
     toTop.classList.toggle('is-visible', y > window.innerHeight * 1.2);
+    const nearEnd = y + window.innerHeight > document.documentElement.scrollHeight - 160;
+    if (Math.abs(y - lastY) > 6) { toTop.classList.toggle('is-tucked', !roomy.matches && y > lastY && !nearEnd); lastY = y; }
+    if (nearEnd) toTop.classList.remove('is-tucked');
 
     ticking = false;
   };
@@ -685,7 +690,8 @@
   }
 
   /* ---------- Hero: "Two homes, one sky", a flight from sunny KL to London at night ----------
-     Scrolling flies the plane along its route from KUL to LON. As it flies, the day turns to night:
+     The plane is the control: drag it along its route (or tap it, or use the arrow keys) to fly from
+     KUL to LON. It banks as you swing it and changes colour with the sky. As it flies, the day turns to night:
      the sun sets through a warm dusk, stars come out, the moon rises, windows light up in both
      skylines, and the hero text turns light so it stays readable. Clouds and birds drift a little
      with the pointer. Everything here is decoration (aria-hidden); the scene only changes opacity
@@ -704,6 +710,9 @@
     const tagLon = $('.tag-lon', scene);
     const clouds = $('.clouds', scene);
     const birds = $('.birds', scene);
+    const handle = $('.jet-handle', hero);
+    const hint = handle && $('.jet-hint', handle);
+    let bank = 0; // extra roll, in degrees, while the plane is swung left and right
 
     // night versions of both skylines and the sea, cross-faded in as the sky darkens; buildings get lit windows
     [kl, ldn, $('.sea', scene)].forEach((el) => {
@@ -723,6 +732,7 @@
     let total = 0;
     let startY = 0;
     let heroH = 1;
+    let heroW = 1;
     const pointAt = (dist) => {
       let i = 1;
       while (i < route.length - 1 && lengths[i] < dist) i++;
@@ -744,7 +754,7 @@
       // one graceful arc from KUL to LON, like a route on an airline map. Its highest point stays in the
       // open sky below the hero content, so it never crosses the text, the cards or the postcards.
       const grid = $('.hero-grid').getBoundingClientRect();
-      const peak = Math.min(A.y - 40, grid.bottom - H.top + 28);
+      const peak = Math.min(A.y - 36, grid.bottom - H.top + 26); // room for the plane to pass under the content
       const C = { x: (A.x + B.x) / 2, y: 2 * peak - (A.y + B.y) / 2 };
       route = [];
       for (let i = 0; i <= 80; i++) {
@@ -757,6 +767,7 @@
       total = lengths[lengths.length - 1];
       startY = A.y;
       heroH = Ht;
+      heroW = W;
       arcSvg.setAttribute('viewBox', `0 0 ${W.toFixed(0)} ${Ht.toFixed(0)}`);
       const d = `M${A.x.toFixed(1)} ${A.y.toFixed(1)}Q${C.x.toFixed(1)} ${C.y.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`;
       arcPath.setAttribute('d', d);
@@ -769,10 +780,14 @@
       scene.classList.add('is-placed');
     };
 
-    // 0 at the top of the page (sunny), 1 once the horizon is fully on screen (night)
-    const progress = () => {
-      const range = Math.max(250, hero.offsetHeight - window.innerHeight * 0.6);
-      return Math.min(1, Math.max(0, window.scrollY / range));
+    // the plane changes colour with the sky: navy by day, coral at dusk, warm gold at night
+    const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+    const NAVY = [11, 16, 51];
+    const CORAL = [226, 84, 70];
+    const GOLD = [255, 214, 107];
+    const planeColour = (p) => {
+      const c = p < 0.5 ? mix(NAVY, CORAL, p / 0.5) : mix(CORAL, GOLD, (p - 0.5) / 0.5);
+      return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
     };
     // set opacity on just the layers that change (each is its own compositor layer), so a scroll frame
     // never restyles or repaints the whole scene
@@ -802,23 +817,49 @@
       if (total > 0) {
         const pt = pointAt(total * (0.06 + p * 0.86));
         const s = 0.8 + Math.min(0.45, Math.max(0, (startY - pt.y) / heroH) * 0.8); // a little bigger as it climbs
-        jet.style.transform = `translate(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px) rotate(${pt.a.toFixed(1)}deg) scale(${s.toFixed(2)})`;
+        jet.style.transform = `translate(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px) rotate(${(pt.a + bank).toFixed(1)}deg) scale(${s.toFixed(2)})`;
         jet.style.opacity = '1';
+        jet.style.color = planeColour(p);
+        if (handle) {
+          handle.style.transform = `translate(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px)`;
+          handle.classList.toggle('is-right', pt.x > heroW * 0.6);
+          const v = Math.round(p * 100);
+          if (handle.getAttribute('aria-valuenow') !== String(v)) {
+            handle.setAttribute('aria-valuenow', String(v));
+            handle.setAttribute('aria-valuetext', p < 0.3 ? 'Daytime, leaving Kuala Lumpur' : p < 0.7 ? 'Dusk, over the sea' : p < 0.97 ? 'Night, nearly in London' : 'Night, landed in London');
+          }
+        }
       }
     };
-    let target = progress();
-    let shown = target;
-    let easing = false;
-    const ease = () => {
-      shown = reduceMotion || Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * 0.16;
+    // one animation loop: follows a drag, eases key presses, plays a full flight when the plane is tapped
+    let target = 0;
+    let shown = 0;
+    let dragging = false;
+    let flight = null;
+    let running = false;
+    const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    const tick = (now) => {
+      if (flight) {
+        const k = Math.min(1, (now - flight.start) / flight.dur);
+        const e = easeInOut(k);
+        target = shown = flight.from + (flight.to - flight.from) * e;
+        bank *= 0.9; // settle any swing
+        if (k === 1) { flight = null; landedHint(); }
+      } else {
+        shown = reduceMotion || Math.abs(target - shown) < 0.001 ? target : shown + (target - shown) * (dragging ? 0.3 : 0.14);
+        bank *= dragging ? 0.92 : 0.86;
+      }
+      if (Math.abs(bank) < 0.2) bank = 0;
       paint(shown);
-      if (shown !== target) requestAnimationFrame(ease);
-      else easing = false;
+      if (flight || shown !== target || bank !== 0 || dragging) requestAnimationFrame(tick);
+      else running = false;
     };
-    window.addEventListener('scroll', () => {
-      target = progress();
-      if (!easing) { easing = true; requestAnimationFrame(ease); }
-    }, { passive: true });
+    const run = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+    const flyTo = (to) => {
+      if (reduceMotion) { flight = null; target = to; shown = to; paint(shown); landedHint(); return; }
+      flight = { from: shown, to, start: performance.now(), dur: 900 + 1900 * Math.abs(to - shown) };
+      run();
+    };
 
     layout();
     paint(shown);
@@ -826,8 +867,79 @@
     let resizeTimer;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { layout(); target = progress(); shown = target; paint(shown); }, 150);
+      resizeTimer = setTimeout(() => { layout(); paint(shown); }, 150);
     }, { passive: true });
+
+    // drag the plane along the route, swing it left and right, or tap it to fly all the way
+    function landedHint() {
+      if (hint) hint.textContent = shown > 0.5 ? 'Fly me home to KL' : 'Drag me to London';
+    }
+    if (handle) {
+      // the route runs left to right, so the pointer's x picks the point on it
+      const pAtX = (x) => {
+        let i = 0;
+        while (i < route.length - 1 && route[i + 1].x < x) i++;
+        const d = lengths[i] / (total || 1);
+        return Math.min(1, Math.max(0, (d - 0.06) / 0.86));
+      };
+      let startX = 0;
+      let lastX = 0;
+      let moved = false;
+      const used = () => handle.classList.add('is-used');
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        handle.setPointerCapture(e.pointerId);
+        startX = lastX = e.clientX;
+        moved = false;
+        flight = null;
+        used();
+      });
+      handle.addEventListener('pointermove', (e) => {
+        if (!handle.hasPointerCapture(e.pointerId)) return;
+        if (!moved && Math.abs(e.clientX - startX) < 5) return;
+        moved = true;
+        dragging = true;
+        hero.classList.add('is-flying');
+        const H = hero.getBoundingClientRect();
+        target = pAtX(e.clientX - H.left);
+        bank = Math.max(-28, Math.min(28, bank + (e.clientX - lastX) * 0.9)); // tilt into the swing
+        lastX = e.clientX;
+        run();
+      });
+      const release = (e) => {
+        if (!handle.hasPointerCapture(e.pointerId)) return;
+        handle.releasePointerCapture(e.pointerId);
+        hero.classList.remove('is-flying');
+        if (!moved) flyTo(shown < 0.5 ? 1 : 0); // a tap flies the whole way
+        dragging = false;
+        landedHint();
+        run();
+      };
+      handle.addEventListener('pointerup', release);
+      handle.addEventListener('pointercancel', release);
+      handle.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05, PageUp: 0.2, PageDown: -0.2 }[e.key];
+        if (step !== undefined) { flight = null; target = Math.min(1, Math.max(0, target + step)); bank = step > 0 ? -10 : 10; run(); }
+        else if (e.key === 'Home') flyTo(0);
+        else if (e.key === 'End') flyTo(1);
+        else if (e.key === 'Enter' || e.key === ' ') flyTo(shown < 0.5 ? 1 : 0);
+        else return;
+        e.preventDefault();
+        used();
+        landedHint();
+      });
+    }
+    // the hero fills the screen, so its height follows the viewport: re-measure the route as soon as it changes size
+    if (window.ResizeObserver) {
+      let lastH = 0;
+      new ResizeObserver(() => {
+        const h = hero.offsetHeight;
+        if (h === lastH) return;
+        lastH = h;
+        requestAnimationFrame(() => { layout(); paint(shown); });
+      }).observe(hero);
+    }
 
     // pause the clouds, birds, waves and the London Eye while the hero is off screen
     if (hasIO) new IntersectionObserver(([e]) => scene.classList.toggle('is-paused', !e.isIntersecting)).observe(hero);
