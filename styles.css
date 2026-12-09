@@ -256,7 +256,8 @@ main > .section.is-rendered, .site-footer.is-rendered { content-visibility: visi
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.25rem) clamp(1.25rem, 2.5vw, 2rem);
   padding: clamp(1.5rem, 4vw, 3rem); border-radius: 22px; background-color: var(--card);
   background-image: radial-gradient(circle at 20% 0%, rgba(42,58,140,.06) 0 2px, transparent 2px), repeating-radial-gradient(circle at 50% 120%, transparent 0 14px, rgba(42,58,140,.05) 14px 15px);
-  background-size: 22px 22px, auto;
+  /* the guilloche rings only cover the lower part of the card: a repeating gradient over the whole tall card made phones stutter */
+  background-size: 22px 22px, 100% 640px; background-repeat: repeat, no-repeat; background-position: 0 0, 50% 100%;
   box-shadow: 0 1px 0 var(--line), 0 24px 50px rgba(11,16,51,.1);
   position: relative;
 }
@@ -849,7 +850,8 @@ body.modal-open { overflow: hidden; }
   .pw-panel { right: var(--gutter); width: auto; max-width: 420px; }
 }
 @media (max-width: 640px) {
-  .pw-toast { top: auto; bottom: calc(1rem + env(safe-area-inset-bottom)); max-width: calc(100vw - 2 * var(--gutter) - 56px); transform: translateY(10px); }
+  /* anchored by its top, so a two-line message grows downwards and never shifts the layout */
+  .pw-toast { top: calc(100svh - 4.75rem - env(safe-area-inset-bottom)); bottom: auto; max-width: calc(100vw - 2 * var(--gutter) - 56px); transform: translateY(10px); }
   .pw-toast.is-on { transform: none; }
 }
 
